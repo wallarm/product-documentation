@@ -114,11 +114,9 @@ By default, Wallarm's user password must contain:
 * 1 uppercase letter (A-Z)
 * No rotation required
 
-You can contact the [Wallarm support team](https://support.wallarm.com/) to modify this policy:
+A user also cannot reuse any of the 13 most recent passwords, the current one included. Administrators can change these rules for the whole company account in the [password policy settings](#password-policy-settings).
 
-* Make it stricter
-* Add rotation (like, request password change every `x` days)
-* Etc.
+You can also contact the [Wallarm support team](https://support.wallarm.com/) to apply a stricter policy to your account.
 
 ## Automatic creation with SSO
 
@@ -156,6 +154,31 @@ If a user has [two-factor authentication (2FA) enabled](account.md#enabling-two-
 ![User actions menu][img-user-menu-disable-2fa]
 
 This will disable 2FA for the selected user. The user can re-enable 2FA through their profile settings.
+
+## Password policy settings
+
+The password policy is the set of rules for user passwords: what a new password must contain, how long a password stays valid, and how many recent passwords a user cannot reuse. **Administrator** and **Global Administrator** [roles](#user-roles) set the password policy of the company account in Wallarm Console → **Settings** → **General** → **Sign-in management**. The policy applies to all users of the company account.
+
+![Password policy settings in the Sign-in management section](../../images/user-guides/settings/sign-in-password-policy.png)
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| **Maximum password age (days)** | Number of days a password stays valid, from 30 to 365. Leave the field empty to keep passwords valid without a time limit. | Empty, passwords do not expire |
+| **Minimum password length (characters)** | Minimum number of characters in a new password, from 8 to 64. | 8 |
+| **Require in passwords** | Character types that every new password must contain: uppercase letter, lowercase letter, number, symbol. | Uppercase letter, lowercase letter, number |
+| **Password history** | Number of the most recent passwords that a user cannot reuse, the current one included, from 1 to 24. With 1, a user can reuse any password except the current one. | 13 |
+
+To change the policy, set the new values and click **Save**. Wallarm Console lists the changes for your confirmation, and the new policy applies once you click **Save settings**. The [Activity Log][link-audit-log] records each change with its old and new value.
+
+![Confirmation of the password policy changes](../../images/user-guides/settings/sign-in-password-policy-confirm.png)
+
+A new minimum length, required character types, and password history apply the next time a user sets a password: when changing it, resetting it, or signing up by invitation. Existing passwords stay valid, and no user has to change a password because the policy changed. The password forms list the rules of the company account.
+
+When a maximum password age is set, Wallarm emails each user 10 days, 5 days, and 1 day before the password expires. A user who signs in with an expired password is asked to reset it.
+
+If the Wallarm support team applied a stricter password policy to your account, passwords already expire after 90 days and a user cannot reuse any of the 13 most recent passwords. In this case, the settings can only make the policy stricter: **Maximum password age (days)** accepts up to 90 days, and **Password history** accepts 13 or more.
+
+The settings are inactive for company accounts whose users sign in only through [SSO](../../admin-en/configuration-guides/sso/intro.md), and the maximum password age does not apply to users who sign in through SSO.
 
 ## Disabling and deleting users
 
