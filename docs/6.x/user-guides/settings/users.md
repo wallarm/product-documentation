@@ -157,9 +157,9 @@ This will disable 2FA for the selected user. The user can re-enable 2FA through 
 
 ## Password policy settings
 
-The password policy is the set of rules for user passwords: what a new password must contain, how long a password stays valid, and how many recent passwords a user cannot reuse. **Administrator** and **Global Administrator** [roles](#user-roles) set the password policy of the company account in Wallarm Console → **Settings** → **General** → **Sign-in management**. The policy applies to all users of the company account.
+The password policy is the set of rules for user passwords: what a new password must contain, how long a password stays valid, and how many recent passwords a user cannot reuse. **Administrator** and **Global Administrator** [roles](#user-roles) set the password policy of the company account in Wallarm Console → **Settings** → **General** → **Sign-in management**. The policy applies to all users of the company account. The same section holds the [account lockout settings](#account-lockout-settings).
 
-![Password policy settings in the Sign-in management section](../../images/user-guides/settings/sign-in-password-policy.png)
+![Password policy and account lockout settings in the Sign-in management section](../../images/user-guides/settings/sign-in-password-policy.png)
 
 | Setting | Description | Default |
 | --- | --- | --- |
@@ -176,9 +176,51 @@ A new minimum length, required character types, and password history apply the n
 
 When a maximum password age is set, Wallarm emails each user 10 days, 5 days, and 1 day before the password expires. A user who signs in with an expired password is asked to reset it.
 
-If the Wallarm support team applied a stricter password policy to your account, passwords already expire after 90 days and a user cannot reuse any of the 13 most recent passwords. In this case, the settings can only make the policy stricter: **Maximum password age (days)** accepts up to 90 days, and **Password history** accepts 13 or more.
-
 The settings are inactive for company accounts whose users sign in only through [SSO](../../admin-en/configuration-guides/sso/intro.md), and the maximum password age does not apply to users who sign in through SSO.
+
+## Account lockout settings
+
+Account lockout protects user passwords from guessing: after a set number of incorrect passwords in a row, Wallarm locks password sign-in for the user. **Administrator** and **Global Administrator** [roles](#user-roles) set the lockout for the company account in Wallarm Console → **Settings** → **General** → **Sign-in management**, below the [password policy settings](#password-policy-settings). The lockout applies to all users of the company account and is off by default.
+
+| Setting | Description | Default |
+| --- | --- | --- |
+| **Lockout threshold (consecutive incorrect passwords)** | Number of incorrect passwords in a row that locks password sign-in for the user, from 3 to 20. Leave the field empty to turn the lockout off. | Empty, the lockout is off |
+| **Unlock method** | How a locked user gets password sign-in back:<br>**Automatic, after the lockout duration**: the lock ends by itself, and an administrator can also [unlock the user](#unlocking-users) earlier.<br>**Manual, by an administrator**: the lock stays until an administrator unlocks the user.<br>The setting appears once the lockout threshold is set. | **Automatic, after the lockout duration** |
+| **Lockout duration (minutes)** | Number of minutes the lock lasts, from 5 to 1440 (24 hours). The setting appears for the automatic unlock method. | 30 |
+
+The changes are saved in the same way as the password policy: click **Save**, review the list of changes, and confirm with **Save settings**. The [Activity Log][link-audit-log] records each change with its old and new value.
+
+A new threshold or duration applies to the locks that happen after the change. The end time of an existing lock stays as it was set. Emptying the lockout threshold turns the lockout off and unlocks all locked users.
+
+The settings are inactive for company accounts whose users sign in only through [SSO](../../admin-en/configuration-guides/sso/intro.md).
+
+### How the lockout works
+
+Wallarm counts the incorrect passwords a user enters in a row when signing in to Wallarm Console. A correct password resets the count. When the count reaches the lockout threshold:
+
+* Password sign-in is locked for the user. Until the lock ends, every sign-in attempt with the password is rejected, with the correct password as well. The sign-in page shows the same message as for an incorrect email or password and does not tell that the user is locked. Attempts during the lock do not extend it.
+* The user receives the **Password sign-in locked** email.
+* The [Activity Log][link-audit-log] records the lock.
+
+The lock covers password sign-in only:
+
+* Sessions the user already has open stay active, and the user's [API tokens](api-tokens.md) keep working.
+* The user can still sign in through [SSO](../../admin-en/configuration-guides/sso/intro.md), and users who sign in only through SSO are never locked.
+* The user stays enabled. The lock is separate from the [**Disable access**](#disabling-and-deleting-users) option.
+
+Resetting the password does not remove the lock: the user can sign in with the new password only after the lock ends.
+
+### Unlocking users
+
+In **Settings** → **Users**, the **Status** column shows **Locked** for each locked user together with the end of the lock: either the date and time, or **Until an administrator unlocks** for the manual unlock method.
+
+With the automatic unlock method, the lock ends by itself after the lockout duration, and the user can sign in again. The user is not notified about it.
+
+To unlock a user manually, or before the lockout duration is over, select **Unlock** from the user menu. To unlock several users at once, select them in the list and click **Unlock**. Unlocked users can sign in with the password right away and receive the **Password sign-in restored** email. The [Activity Log][link-audit-log] records who unlocked the user.
+
+A user who is both disabled and locked has the **Disabled** status. The **Enable access** option for such a user restores the access and removes the lock at once.
+
+If the lock leaves no administrator able to sign in to unlock the others, contact the [Wallarm support team](https://support.wallarm.com/).
 
 ## Disabling and deleting users
 
