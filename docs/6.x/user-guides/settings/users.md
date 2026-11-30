@@ -165,8 +165,8 @@ The password policy is the set of rules for user passwords: what a new password 
 | --- | --- | --- |
 | **Maximum password age (days)** | Number of days a password stays valid, from 30 to 365. Leave the field empty to keep passwords valid without a time limit. | Empty, passwords do not expire |
 | **Minimum password length (characters)** | Minimum number of characters in a new password, from 8 to 64. | 8 |
-| **Require in passwords** | Character types that every new password must contain: **Uppercase letter (A–Z)**, **Lowercase letter (a–z)**, **Number (0–9)**, **Symbol**. | **Uppercase letter (A–Z)**, **Lowercase letter (a–z)**, **Number (0–9)** |
-| **Password history (recent passwords that cannot be reused, current one included)** | Number of the most recent passwords that a user cannot reuse, from 1 to 24. With 1, a user can reuse any password except the current one. | 13 |
+| **Require in passwords** | Character types that every new password must contain: uppercase letter, lowercase letter, number, symbol. | Uppercase letter, lowercase letter, number |
+| **Password history** | Number of the most recent passwords that a user cannot reuse, the current one included, from 1 to 24. With 1, a user can reuse any password except the current one. | 13 |
 
 To change the policy, set the new values and click **Save**. Wallarm Console lists the changes for your confirmation, and the new policy applies once you click **Save settings**. The [Activity Log][link-audit-log] records each change with its old and new value.
 
