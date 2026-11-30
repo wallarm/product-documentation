@@ -214,8 +214,6 @@ Resetting the password does not remove the lock: the user can sign in with the n
 
 In **Settings** → **Users**, the **Status** column shows **Locked** for each locked user together with the end of the lock: either the date and time, or **Until an administrator unlocks** for the manual unlock method.
 
-<!-- TODO: add screenshot -->
-
 With the automatic unlock method, the lock ends by itself after the lockout duration, and the user can sign in again. The user is not notified about it.
 
 To unlock a user manually, or before the lockout duration is over, select **Unlock** from the user menu. To unlock several users at once, select them in the list and click **Unlock**. Unlocked users can sign in with the password right away and receive the **Password sign-in restored** email. The [Activity Log][link-audit-log] records who unlocked the user.
