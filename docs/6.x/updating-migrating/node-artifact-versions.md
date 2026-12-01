@@ -21,6 +21,10 @@ new loggin variable wallarm_block_reason
 new attack types in logging variables and search bars?
 -->
 
+### 6.13.9 (2026-11-30)
+
+* No changes for this artifact
+
 ### 6.13.8 (2026-11-25)
 
 * Added support for NGINX stable 1.30.8
@@ -391,6 +395,17 @@ To mitigate the risk of the NGINX vulnerabilities [CVE-2026-42945](https://nvd.n
 ## Helm chart for Wallarm NGINX Ingress controller
 
 [How to upgrade](ingress-controller.md)
+
+### 6.13.9 (2026-11-30)
+
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-86138](https://nvd.nist.gov/vuln/detail/CVE-2026-86138)
+    * [CVE-2026-86139](https://nvd.nist.gov/vuln/detail/CVE-2026-86139)
+    * [CVE-2026-86140](https://nvd.nist.gov/vuln/detail/CVE-2026-86140)
+    * [CVE-2026-86142](https://nvd.nist.gov/vuln/detail/CVE-2026-86142)
+    * [CVE-2026-86143](https://nvd.nist.gov/vuln/detail/CVE-2026-86143)
+    * [CVE-2026-11979](https://nvd.nist.gov/vuln/detail/CVE-2026-11979)
 
 ### 6.13.8 (2026-11-25)
 
@@ -800,6 +815,18 @@ To mitigate the risk of the NGINX vulnerabilities [CVE-2026-42945](https://nvd.n
 
 [How to upgrade](sidecar-proxy.md)
 
+### 6.13.9 (2026-11-30)
+
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-86138](https://nvd.nist.gov/vuln/detail/CVE-2026-86138)
+    * [CVE-2026-86139](https://nvd.nist.gov/vuln/detail/CVE-2026-86139)
+    * [CVE-2026-86140](https://nvd.nist.gov/vuln/detail/CVE-2026-86140)
+    * [CVE-2026-86142](https://nvd.nist.gov/vuln/detail/CVE-2026-86142)
+    * [CVE-2026-86143](https://nvd.nist.gov/vuln/detail/CVE-2026-86143)
+    * [CVE-2026-11979](https://nvd.nist.gov/vuln/detail/CVE-2026-11979)
+    * [CVE-2026-124709](https://nvd.nist.gov/vuln/detail/CVE-2026-124709)
+
 ### 6.13.8 (2026-11-25)
 
 * Added support for NGINX stable 1.30.8
@@ -1160,6 +1187,17 @@ To mitigate the risk of the NGINX vulnerabilities [CVE-2026-42945](https://nvd.n
 ## NGINX-based Docker image
 
 [How to upgrade](docker-container.md)
+
+### 6.13.9 (2026-11-30)
+
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-86138](https://nvd.nist.gov/vuln/detail/CVE-2026-86138)
+    * [CVE-2026-86139](https://nvd.nist.gov/vuln/detail/CVE-2026-86139)
+    * [CVE-2026-86140](https://nvd.nist.gov/vuln/detail/CVE-2026-86140)
+    * [CVE-2026-86142](https://nvd.nist.gov/vuln/detail/CVE-2026-86142)
+    * [CVE-2026-86143](https://nvd.nist.gov/vuln/detail/CVE-2026-86143)
+    * [CVE-2026-11979](https://nvd.nist.gov/vuln/detail/CVE-2026-11979)
 
 ### 6.13.8 (2026-11-25)
 
