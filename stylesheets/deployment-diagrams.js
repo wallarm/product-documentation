@@ -17,6 +17,9 @@ const CLOUD  = { id: 'cloud', x: 870, y: 440, w: 300, h: 80, kind: 'cloud', t: [
 
 const CLOUD_T = { ...CLOUD, y: 345 };  // straight-through layouts are shorter
 
+// Blocked request returned to the client by a Node that sits in the traffic path
+const blocked = (x, lx = 350) => ({ d: `M ${x},260 V 335 H 110 V 263`, kind: 'block', label: 'blocked', lx, ly: 329 });
+
 function sideTopology(o) {
   return {
     groups: [
@@ -68,7 +71,7 @@ const OPTIONS = [
         { id: 'lb', x: 245, y: 180, w: 200, h: 80, kind: 'plain', t: ['Load balancer'], s: ['or ingress'] },
         { id: 'node', x: 520, y: 180, w: 250, h: 80, kind: 'wallarm', t: ['Wallarm Node'], s: ['in the traffic path'] },
         { id: 'oob', x: 520, y: 430, w: 250, h: 80, kind: 'wallarm', t: ['Wallarm Node'], s: ['Out-of-Band, on a copy'] }],
-      arrows: [{ a: 'client', b: 'lb' }, { a: 'lb', b: 'node' }, { a: 'node', b: 'origin' },
+      arrows: [{ a: 'client', b: 'lb' }, { a: 'lb', b: 'node' }, { a: 'node', b: 'origin' }, blocked(540, 380),
         { d: 'M 345,260 V 470 H 517', kind: 'data', label: 'traffic copy', lx: 357, ly: 462 },
         { d: 'M 745,260 V 395 H 1020 V 437', kind: 'data' },
         { a: 'oob', b: 'cloud', kind: 'data', y: 470 }],
@@ -86,7 +89,7 @@ const OPTIONS = [
       boxes: [CLIENT, ORIGIN, CLOUD_T,
         { id: 'edge', x: 250, y: 180, w: 290, h: 80, kind: 'plain', t: ['Wallarm edge address'], s: ['provided for your host'] },
         { id: 'node', x: 610, y: 180, w: 250, h: 80, kind: 'wallarm', t: ['Wallarm Nodes'], s: ['in-line, multi-region'] }],
-      arrows: [{ a: 'client', b: 'edge', n: 1 }, { a: 'edge', b: 'node', n: 2 }, { a: 'node', b: 'origin', n: 3 },
+      arrows: [{ a: 'client', b: 'edge', n: 1 }, { a: 'edge', b: 'node', n: 2 }, { a: 'node', b: 'origin', n: 3 }, blocked(630),
         { a: 'node', b: 'cloud', dir: 'elbow', kind: 'data' }],
     },
   },
@@ -147,7 +150,7 @@ const OPTIONS = [
         { id: 'cf', x: 225, y: 180, w: 165, h: 80, kind: 'plain', t: ['CloudFront'], s: ['DNS unchanged'] },
         { id: 'alb', x: 445, y: 180, w: 165, h: 80, kind: 'plain', t: ['Wallarm ALB'], s: ['new origin'] },
         { id: 'node', x: 655, y: 180, w: 250, h: 80, kind: 'wallarm', t: ['Wallarm NGINX Node'], s: ['Docker image on ECS'] }],
-      arrows: [{ a: 'client', b: 'cf', n: 1 }, { a: 'cf', b: 'alb', n: 2 }, { a: 'alb', b: 'node', n: 3 }, { a: 'node', b: 'origin', n: 4 },
+      arrows: [{ a: 'client', b: 'cf', n: 1 }, { a: 'cf', b: 'alb', n: 2 }, { a: 'alb', b: 'node', n: 3 }, { a: 'node', b: 'origin', n: 4 }, blocked(675),
         { a: 'node', b: 'cloud', dir: 'elbow', kind: 'data' }],
     },
   },
@@ -183,7 +186,7 @@ const OPTIONS = [
         { id: 'alb', x: 240, y: 180, w: 190, h: 80, kind: 'plain', t: ['Load balancer'], s: ['internet-facing'] },
         { id: 'node', x: 475, y: 180, w: 250, h: 80, kind: 'wallarm', t: ['Wallarm Nodes'], s: ['in-line proxy'] },
         { id: 'gw', x: 770, y: 180, w: 215, h: 80, kind: 'plain', t: ['API Gateway'], s: ['regional or private'] }],
-      arrows: [{ a: 'client', b: 'alb', n: 1 }, { a: 'alb', b: 'node', n: 2 }, { a: 'node', b: 'gw', n: 3 }, { a: 'gw', b: 'origin', n: 4 },
+      arrows: [{ a: 'client', b: 'alb', n: 1 }, { a: 'alb', b: 'node', n: 2 }, { a: 'node', b: 'gw', n: 3 }, { a: 'gw', b: 'origin', n: 4 }, blocked(495),
         { a: 'node', b: 'cloud', dir: 'elbow', kind: 'data' }],
     },
   },
@@ -199,7 +202,7 @@ const OPTIONS = [
       boxes: [CLIENT, CLOUD_T, { ...ORIGIN, x: 1010, t: ['Services'], s: ['and pods'] },
         { id: 'lb', x: 240, y: 180, w: 180, h: 80, kind: 'plain', t: ['Load balancer'], s: ['cluster entry'] },
         { id: 'node', x: 480, y: 180, w: 270, h: 80, kind: 'wallarm', t: ['Wallarm Ingress', 'Controller'], s: ['based on F5 NGINX'] }],
-      arrows: [{ a: 'client', b: 'lb', n: 1 }, { a: 'lb', b: 'node', n: 2 }, { a: 'node', b: 'origin', n: 3 },
+      arrows: [{ a: 'client', b: 'lb', n: 1 }, { a: 'lb', b: 'node', n: 2 }, { a: 'node', b: 'origin', n: 3 }, blocked(500),
         { a: 'node', b: 'cloud', dir: 'elbow', kind: 'data', n: 4 }],
     },
   },
