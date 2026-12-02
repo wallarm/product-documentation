@@ -120,6 +120,7 @@ nav:
   # ============================================================================
   - Deployment:
     - All Deployment Options: installation/supported-deployment-options.md
+    - Deployment Diagrams: installation/deployment-diagrams.md
     - Security Edge:
       - Overview: installation/security-edge/overview.md
       - Inline:

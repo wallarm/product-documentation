@@ -1,0 +1,106 @@
+/* Interactive deployment diagrams (installation/deployment-diagrams.md) */
+.dd {
+  --dd-bg: #FFFFFF; --dd-card: #FFFFFF; --dd-ext: #F3F4F7; --dd-ink: #1D2025; --dd-muted: #6B7385;
+  --dd-line: #BFC4CF; --dd-blue: #3B3FE4; --dd-blue-tint: #EEEEFD; --dd-orange: #FC7303; --dd-orange-tint: #FEF6E5;
+  --dd-grey-arrow: #8F97A8; --dd-red: #D92D20;
+  color: var(--dd-ink); font-size: 15px; line-height: 1.45; margin: 1.2em 0 2em;
+}
+[data-md-color-scheme="slate"] .dd {
+  --dd-bg: #14161A; --dd-card: #1B1E24; --dd-ext: #252932; --dd-ink: #F1F2F5; --dd-muted: #A3ABBA;
+  --dd-line: #4A5160; --dd-blue: #8E91FF; --dd-blue-tint: #25274F; --dd-orange: #FF8F33; --dd-orange-tint: #3A2A17;
+  --dd-red: #FF6B5E;
+}
+.dd *, .dd *::before { box-sizing: border-box; }
+.dd button { font: inherit; cursor: pointer; }
+
+.dd-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 14px; }
+.dd-filter { display: contents; }
+.dd-filter + .dd-filter .dd-filter-label { margin-left: 12px; }
+.dd-filter-label, .dd-docs-label, .dd-note-title { font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--dd-muted); }
+.dd-filter-label { margin-right: 4px; }
+.dd .dd-chip { font-size: 13px; padding: 4px 7px; border-radius: 999px; border: 1.5px solid var(--dd-line);
+  background: var(--dd-card); color: var(--dd-ink); white-space: nowrap; }
+.dd-chip[aria-pressed="true"] { background: var(--dd-ink); border-color: var(--dd-ink); color: var(--dd-bg); }
+.dd-chip:focus-visible, .dd-option:focus-visible { outline: 2px solid var(--dd-blue); outline-offset: 2px; }
+
+.dd-options { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px; }
+.dd .dd-option { flex: 1 1 auto; text-align: center; font-size: 14px; font-weight: 600; padding: 6px 9px; border-radius: 10px;
+  border: 1.5px solid var(--dd-line); background: var(--dd-card); color: var(--dd-ink); white-space: nowrap; }
+.dd-option[aria-current="true"] { border-color: var(--dd-orange); box-shadow: inset 0 0 0 1px var(--dd-orange); }
+.dd-options.dd-one-row .dd-option { flex-grow: 0; }
+.dd-empty { color: var(--dd-muted); font-size: 14px; padding: 8px 2px; }
+
+.dd-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 6px; }
+.dd-name { font-size: 21px; font-weight: 700; }
+.dd .dd-loop { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; }
+.dd-loop svg { fill: currentColor; flex: none; }
+.dd-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.dd-pill { font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 3px 10px; border-radius: 999px; }
+.dd-host-wallarm { background: var(--dd-orange-tint); color: var(--dd-orange); }
+.dd-host-you { background: var(--dd-ext); color: var(--dd-ink); }
+.dd-mode { background: var(--dd-blue-tint); color: var(--dd-blue); }
+.md-typeset .dd-summary { color: var(--dd-muted); font-size: 15px; margin: 0 0 10px; }
+
+.dd-canvas { border: 1.5px solid var(--dd-line); border-radius: 16px; overflow-x: auto; background: var(--dd-card); }
+.dd-canvas svg { display: block; width: 100%; min-width: 760px; height: auto; }
+.dd-stage { position: relative; }
+.dd .dd-nav { position: absolute; top: 50%; width: 36px; height: 36px; margin-top: -18px; padding: 0; border-radius: 50%;
+  border: 1.5px solid var(--dd-line); background: var(--dd-card); color: var(--dd-ink); display: flex; align-items: center;
+  justify-content: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); opacity: 0; transition: opacity 0.15s; }
+.dd-nav svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dd-prev { left: -14px; } .dd-next { right: -14px; }
+.dd-stage:hover .dd-nav, .dd .dd-nav:focus-visible { opacity: 1; }
+.dd .dd-nav:hover { border-color: var(--dd-ink); }
+.dd .dd-nav:focus-visible { outline: 2px solid var(--dd-blue); outline-offset: 2px; }
+@media (hover: none) { .dd .dd-nav { opacity: 1; } }
+.dd-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--dd-muted); margin: 10px 2px; }
+.dd-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.dd-legend svg { flex: none; }
+.dd-docs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13.5px; margin: 0 2px 14px; }
+
+.dd-notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.dd-notes.dd-links { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.dd-note { border: 1.5px solid var(--dd-line); border-radius: 14px; padding: 12px 16px 13px; background: var(--dd-card);
+  font-size: 14px; }
+.dd-note.dd-wide { grid-column: 1 / -1; }
+.dd-note-title { margin-bottom: 7px; }
+.md-typeset .dd-note ul, .md-typeset .dd-note ol { margin: 0; padding-left: 18px; }
+.md-typeset .dd-note li { margin: 0 0 4px; }
+.md-typeset .dd-note ol, .md-typeset .dd-note ul.dd-plain { list-style: none; padding-left: 0; }
+.md-typeset .dd-note ol li { display: flex; gap: 9px; }
+.dd-num { flex: none; width: 19px; height: 19px; border-radius: 50%; background: var(--dd-ink); color: var(--dd-bg);
+  font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; margin-top: 1px; }
+.md-typeset .dd-plat { margin: 0 0 4px; font-size: 13.5px; }
+.dd-plat b { font-size: 12px; color: var(--dd-muted); font-weight: 600; margin-right: 4px; }
+.md-typeset .dd code { font-size: 0.88em; overflow-wrap: anywhere; }
+
+/* diagram */
+.dd-d-ext { fill: var(--dd-ext); }
+.dd-d-plain { fill: var(--dd-card); stroke: var(--dd-line); stroke-width: 2; }
+.dd-d-wallarm { fill: var(--dd-card); stroke: var(--dd-orange); stroke-width: 2.5; }
+.dd-d-cloud { fill: var(--dd-card); stroke: var(--dd-blue); stroke-width: 2.5; }
+.dd-d-group { fill: none; stroke: var(--dd-line); stroke-width: 2; stroke-dasharray: 9 7; }
+.dd-d-title, .dd-d-glabel { fill: var(--dd-ink); font-size: 18px; font-weight: 600; }
+.dd-d-sub { fill: var(--dd-muted); font-size: 15px; }
+.dd-d-gsub { fill: var(--dd-muted); font-size: 15px; }
+.dd-d-traffic { fill: none; stroke: var(--dd-blue); stroke-width: 2.5; }
+.dd-d-data { fill: none; stroke: var(--dd-grey-arrow); stroke-width: 2.5; stroke-dasharray: 8 6; }
+.dd-d-block { fill: none; stroke: var(--dd-red); stroke-width: 2.5; }
+.dd-d-resp { fill: none; stroke: var(--dd-line); stroke-width: 1.5; }
+.dd-d-resp-t { fill: var(--dd-muted); font-size: 14px; }
+.dd-m-traffic { fill: var(--dd-blue); } .dd-m-data { fill: var(--dd-grey-arrow); }
+.dd-m-block { fill: var(--dd-red); } .dd-m-resp { fill: var(--dd-line); }
+.dd-d-alabel { font-size: 14.5px; font-weight: 600; }
+.dd-d-alabel.dd-traffic { fill: var(--dd-blue); } .dd-d-alabel.dd-data { fill: var(--dd-muted); }
+.dd-d-alabel.dd-block { fill: var(--dd-red); }
+.dd-d-badge { fill: var(--dd-ink); } .dd-d-badge-t { fill: var(--dd-bg); font-size: 14px; font-weight: 700; }
+.dd-d-tag-w { fill: var(--dd-orange-tint); } .dd-d-tag-w-t { fill: var(--dd-orange); }
+.dd-d-tag-y { fill: var(--dd-ext); } .dd-d-tag-y-t { fill: var(--dd-ink); }
+.dd-d-tag-t { font-size: 12.5px; font-weight: 700; letter-spacing: 0.05em; }
+.dd-c-blue { fill: #3B3FE4; } .dd-c-yellow { fill: #FFC20E; } .dd-c-orange { fill: #FC7303; }
+
+@media (max-width: 760px) {
+  .dd-notes { grid-template-columns: 1fr; }
+}
