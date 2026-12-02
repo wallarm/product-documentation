@@ -18,7 +18,7 @@ const CLOUD  = { id: 'cloud', x: 870, y: 440, w: 300, h: 80, kind: 'cloud', t: [
 const CLOUD_T = { ...CLOUD, y: 345 };  // straight-through layouts are shorter
 
 // Blocked request returned to the client by a Node that sits in the traffic path
-const blocked = (x, lx = 350) => ({ d: `M ${x},260 V 335 H 110 V 263`, kind: 'block', label: 'blocked', lx, ly: 329 });
+const blocked = (x, lx = 350, label = 'blocked') => ({ d: `M ${x},260 V 335 H 110 V 263`, kind: 'block', label, lx, ly: 329 });
 
 function sideTopology(o) {
   return {
@@ -39,7 +39,7 @@ function sideTopology(o) {
       { a: 'conn', b: 'node', dir: 'down', dx: -50, n: 2, label: 'request', lside: 'left' },
       { a: 'node', b: 'conn', dir: 'up', dx: 20, kind: 'data', n: 3, label: 'pass or block', lside: 'right' },
       { a: 'conn', b: 'origin', n: 4, label: 'pass' },
-      { d: 'M 540,260 V 335 H 110 V 263', kind: 'block', n: 5, nx: 330, ny: 335, label: 'blocked', lx: 350, ly: 329 },
+      { d: 'M 540,260 V 335 H 110 V 263', kind: 'block', n: 5, nx: 330, ny: 335, label: o.mixed ? 'blocked, in-line only' : 'blocked', lx: 350, ly: 329 },
       { a: 'node', b: 'cloud', kind: 'data', y: 480 },
     ],
   };
@@ -54,7 +54,7 @@ const OPTIONS = [
     flow: ['A request reaches your CDN or gateway.', 'The connector sends the request to the Native Node.', 'The Node answers pass or block.', 'Passed requests continue to your apps.', 'Blocked requests never reach your apps.'],
     good: ['In-line (hold and check): the request waits for the answer; attacks are blocked when the Node is set to blocking mode.', 'Out-of-Band: the Node gets a copy and nothing is held; monitoring only.'],
     draw: sideTopology({
-      pathLabel: 'Your CDN, API gateway or proxy', pathSub: 'already in your traffic path',
+      mixed: true, pathLabel: 'Your CDN, API gateway or proxy', pathSub: 'already in your traffic path',
       nodeLabel: 'Wallarm-hosted or yours', nodeTag: null,
       conn: { t: ['Wallarm connector'], s: ['plugin or edge code'] },
       node: { t: ['Native Node'], s: ['inspects the request'] },
@@ -71,7 +71,7 @@ const OPTIONS = [
         { id: 'lb', x: 245, y: 180, w: 200, h: 80, kind: 'plain', t: ['Load balancer'], s: ['or ingress'] },
         { id: 'node', x: 520, y: 180, w: 250, h: 80, kind: 'wallarm', t: ['Wallarm Node'], s: ['in the traffic path'] },
         { id: 'oob', x: 520, y: 430, w: 250, h: 80, kind: 'wallarm', t: ['Wallarm Node'], s: ['Out-of-Band, on a copy'] }],
-      arrows: [{ a: 'client', b: 'lb' }, { a: 'lb', b: 'node' }, { a: 'node', b: 'origin' }, blocked(540, 380),
+      arrows: [{ a: 'client', b: 'lb' }, { a: 'lb', b: 'node' }, { a: 'node', b: 'origin' }, blocked(540, 360, 'blocked, in-line only'),
         { d: 'M 345,260 V 470 H 517', kind: 'data', label: 'traffic copy', lx: 357, ly: 462 },
         { d: 'M 745,260 V 395 H 1020 V 437', kind: 'data' },
         { a: 'oob', b: 'cloud', kind: 'data', y: 470 }],
@@ -99,9 +99,9 @@ const OPTIONS = [
     summary: 'A Wallarm Worker in your Cloudflare zone checks each request with Wallarm-hosted Native Nodes.',
     change: ['Deploy the Wallarm Worker in Cloudflare.', 'Add a Worker route for <code>api.example.com/*</code>.', 'DNS records stay as they are.'],
     flow: ['A request reaches Cloudflare; the Worker route hands it to the Wallarm Worker.', 'The Worker sends the request to Native Nodes on Security Edge.', 'The Node answers pass or block.', 'Pass: Cloudflare forwards the request to your origin.', 'Block: the client gets a 403 at the edge.'],
-    good: ['Your apps and APIs are not touched.', 'Attacks stop at the edge and never enter your environment.', 'Nodes are managed in the Wallarm Console.'],
+    good: ['Your apps and APIs are not touched.', 'Attacks stop at the edge and never enter your environment.', 'Nodes are managed in the Wallarm Console.', 'Out-of-Band: the Node gets a copy and nothing is held or blocked; monitoring only.'],
     draw: sideTopology({
-      pathLabel: 'Cloudflare', pathSub: 'your zone',
+      mixed: true, pathLabel: 'Cloudflare', pathSub: 'your zone',
       nodeLabel: 'Security Edge', nodeSub: 'hosted by Wallarm', nodeTag: 'wallarm',
       route: { t: ['Worker route'], s: ['api.example.com/*'] },
       conn: { t: ['Wallarm Worker'], s: ['connector code'] },
@@ -116,7 +116,7 @@ const OPTIONS = [
     flow: ['A request reaches Cloudflare; the Worker route hands it to the Wallarm Worker.', 'The Worker sends the request to your Native Node.', 'The Node answers pass or block.', 'Pass: Cloudflare forwards the request to your origin.', 'Block: the client gets a 403 at the edge.'],
     good: ['Your apps and APIs are not touched.', 'Out-of-Band: client traffic is not held, and a Node outage does not affect your apps.'],
     draw: sideTopology({
-      pathLabel: 'Cloudflare', pathSub: 'your zone',
+      mixed: true, pathLabel: 'Cloudflare', pathSub: 'your zone',
       nodeLabel: 'Your AWS account', nodeSub: 'for example ECS', nodeTag: 'you',
       route: { t: ['Worker route'], s: ['api.example.com/*'] },
       conn: { t: ['Wallarm Worker'], s: ['connector code'] },
@@ -129,9 +129,9 @@ const OPTIONS = [
     summary: 'Wallarm Lambda@Edge functions on your CloudFront distribution check each request with a Native Node.',
     change: ['Deploy the two Wallarm Lambda@Edge functions, request and response, in <code>us-east-1</code>.', 'Attach them to your CloudFront distribution.', 'Point them at a Wallarm Native Node, hosted by Wallarm or by you.'],
     flow: ['A request reaches CloudFront.', 'The Wallarm function sends the request to the Native Node.', 'The Node answers pass or block.', 'Passed requests continue to your origin.', 'Blocked requests never reach your origin.'],
-    good: ['DNS and your origin stay as they are.', 'Requests served from the CloudFront cache are not inspected when the function runs at origin level.', 'Response bodies are not analysed.'],
+    good: ['DNS and your origin stay as they are.', 'Requests served from the CloudFront cache are not inspected when the function runs at origin level.', 'Response bodies are not analysed.', 'Out-of-Band: the Node gets a copy and nothing is held or blocked; monitoring only.'],
     draw: sideTopology({
-      pathLabel: 'Amazon CloudFront', pathSub: 'your distribution',
+      mixed: true, pathLabel: 'Amazon CloudFront', pathSub: 'your distribution',
       nodeLabel: 'Security Edge or yours', nodeTag: null,
       conn: { t: ['Wallarm functions'], s: ['Lambda@Edge'] },
       node: { t: ['Native Node'], s: ['inspects the request'] },
@@ -212,9 +212,9 @@ const OPTIONS = [
     summary: 'A Wallarm plugin in Kong checks each request with a Native Node, hosted by Wallarm or by you.',
     change: ['Enable the Wallarm Lua plugin in Kong, globally or per service.', 'Point it at a Wallarm Native Node.'],
     flow: ['A request reaches Kong.', 'The plugin sends the request to the Native Node.', 'The Node answers pass or block.', 'Passed requests continue to your services.', 'Blocked requests never reach your services.'],
-    good: ['Enabled globally, it also sees service-to-service calls that go through the gateway.', 'For Kong in Kubernetes, see the Kong Ingress Controller option.'],
+    good: ['Enabled globally, it also sees service-to-service calls that go through the gateway.', 'For Kong in Kubernetes, see the Kong Ingress Controller option.', 'Out-of-Band: the Node gets a copy and nothing is held or blocked; monitoring only.'],
     draw: sideTopology({
-      pathLabel: 'Kong API Gateway', pathSub: 'your gateway',
+      mixed: true, pathLabel: 'Kong API Gateway', pathSub: 'your gateway',
       nodeLabel: 'Security Edge or yours', nodeTag: null,
       conn: { t: ['Wallarm plugin'], s: ['Lua, in Kong'] },
       node: { t: ['Native Node'], s: ['inspects the request'] },
