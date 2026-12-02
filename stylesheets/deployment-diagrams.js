@@ -41,6 +41,8 @@ function sideTopology(o) {
       { a: 'conn', b: 'origin', n: 4, label: 'pass' },
       { d: 'M 540,260 V 335 H 110 V 263', kind: 'block', n: 5, nx: 330, ny: 335, label: o.mixed ? 'blocked, in-line only' : 'blocked', lx: 350, ly: 329 },
       { a: 'node', b: 'cloud', kind: 'data', y: 480 },
+      // connectors that also forward the response to the Node
+      ...(o.resp ? [{ d: 'M 800,287 V 450 H 773', kind: 'data', label: o.resp, lx: 812, ly: 345 }] : []),
     ],
   };
 }
@@ -101,7 +103,7 @@ const OPTIONS = [
     flow: ['A request reaches Cloudflare; the Worker route hands it to the Wallarm Worker.', 'The Worker sends the request to Native Nodes on Security Edge.', 'The Node answers pass or block.', 'Pass: Cloudflare forwards the request to your origin.', 'Block: the client gets a 403 at the edge.'],
     good: ['Your apps and APIs are not touched.', 'Attacks stop at the edge and never enter your environment.', 'Nodes are managed in the Wallarm Console.', 'Out-of-Band: the Node gets a copy and nothing is held or blocked; monitoring only.'],
     draw: sideTopology({
-      mixed: true, pathLabel: 'Cloudflare', pathSub: 'your zone',
+      mixed: true, resp: 'response copy', pathLabel: 'Cloudflare', pathSub: 'your zone',
       nodeLabel: 'Security Edge', nodeSub: 'hosted by Wallarm', nodeTag: 'wallarm',
       route: { t: ['Worker route'], s: ['api.example.com/*'] },
       conn: { t: ['Wallarm Worker'], s: ['connector code'] },
@@ -116,7 +118,7 @@ const OPTIONS = [
     flow: ['A request reaches Cloudflare; the Worker route hands it to the Wallarm Worker.', 'The Worker sends the request to your Native Node.', 'The Node answers pass or block.', 'Pass: Cloudflare forwards the request to your origin.', 'Block: the client gets a 403 at the edge.'],
     good: ['Your apps and APIs are not touched.', 'Out-of-Band: client traffic is not held, and a Node outage does not affect your apps.'],
     draw: sideTopology({
-      mixed: true, pathLabel: 'Cloudflare', pathSub: 'your zone',
+      mixed: true, resp: 'response copy', pathLabel: 'Cloudflare', pathSub: 'your zone',
       nodeLabel: 'Your AWS account', nodeSub: 'for example ECS', nodeTag: 'you',
       route: { t: ['Worker route'], s: ['api.example.com/*'] },
       conn: { t: ['Wallarm Worker'], s: ['connector code'] },
@@ -131,7 +133,7 @@ const OPTIONS = [
     flow: ['A request reaches CloudFront.', 'The Wallarm function sends the request to the Native Node.', 'The Node answers pass or block.', 'Passed requests continue to your origin.', 'Blocked requests never reach your origin.'],
     good: ['DNS and your origin stay as they are.', 'Requests served from the CloudFront cache are not inspected when the function runs at origin level.', 'Response bodies are not analysed.', 'Out-of-Band: the Node gets a copy and nothing is held or blocked; monitoring only.'],
     draw: sideTopology({
-      mixed: true, pathLabel: 'Amazon CloudFront', pathSub: 'your distribution',
+      mixed: true, resp: 'response metadata', pathLabel: 'Amazon CloudFront', pathSub: 'your distribution',
       nodeLabel: 'Security Edge or yours', nodeTag: null,
       conn: { t: ['Wallarm functions'], s: ['Lambda@Edge'] },
       node: { t: ['Native Node'], s: ['inspects the request'] },
@@ -228,7 +230,7 @@ const OPTIONS = [
     flow: ['A request reaches Kong Ingress Controller.', 'The plugin sends the request to the Native Node.', 'The Node answers pass or block.', 'Passed requests continue to your services.', 'Blocked requests never reach your services.'],
     good: ['In-line only.', 'The Node is self-hosted only.', 'For Kong outside Kubernetes, see the Kong API Gateway plugin option.'],
     draw: sideTopology({
-      pathLabel: 'Kong Ingress Controller', pathSub: 'in your Kubernetes cluster',
+      resp: 'response copy', pathLabel: 'Kong Ingress Controller', pathSub: 'in your Kubernetes cluster',
       nodeLabel: 'Same cluster', nodeSub: 'Native Node Helm chart', nodeTag: 'you',
       conn: { t: ['Wallarm plugin'], s: ['Lua, KongClusterPlugin'] },
       node: { t: ['Native Node'], s: ['self-hosted'] },
@@ -242,7 +244,7 @@ const OPTIONS = [
     flow: ['A request reaches the Layer7 gateway.', 'The Wallarm policy sends the request to the Native Node.', 'The Node answers pass or block.', 'Passed requests continue to your services.', 'Blocked requests get a 403.'],
     good: ['In-line only.', 'The Node is self-hosted; on-premises it can run on a Docker host.'],
     draw: sideTopology({
-      pathLabel: 'Broadcom Layer7 API Gateway', pathSub: 'your gateway',
+      resp: 'response copy', pathLabel: 'Broadcom Layer7 API Gateway', pathSub: 'your gateway',
       nodeLabel: 'Your environment', nodeSub: 'for example a Docker host', nodeTag: 'you',
       conn: { t: ['Wallarm policies'], s: ['request and response'] },
       node: { t: ['Native Node'], s: ['self-hosted'] },
