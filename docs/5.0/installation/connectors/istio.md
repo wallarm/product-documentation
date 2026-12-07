@@ -70,6 +70,9 @@ You can either create a new `EnvoyFilter` in the `istio-system` namespace (**rec
 
 If you already have a gateway `EnvoyFilter`, merge the `HTTP_FILTER` and `CLUSTER` patches into it.
 
+!!! warning "Use a unique name for the Wallarm filter"
+    Name the Wallarm `ext_proc` filter `wallarm.ext_proc`, as in the examples below. Do not use the default name `envoy.filters.http.ext_proc`, and do not give the same name to any other filter.
+
 !!! info "Sidecar usage"
     The examples below target the **Istio Ingress Gateway** (`context: GATEWAY`). The same filter and cluster configuration can be applied to **Istio sidecars** by using an `EnvoyFilter` with `context: SIDECAR_INBOUND` (and optionally `SIDECAR_OUTBOUND`). This ensures that traffic to and from workloads in the mesh is also sent to the Wallarm Node for analysis.
 
@@ -94,7 +97,7 @@ If you already have a gateway `EnvoyFilter`, merge the `HTTP_FILTER` and `CLUSTE
           patch:
             operation: INSERT_BEFORE
             value:
-              name: envoy.filters.http.ext_proc
+              name: wallarm.ext_proc
               typed_config:
                 "@type": type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
                 grpc_service:
@@ -154,7 +157,7 @@ If you already have a gateway `EnvoyFilter`, merge the `HTTP_FILTER` and `CLUSTE
           patch:
             operation: INSERT_BEFORE
             value:
-              name: envoy.filters.http.ext_proc
+              name: wallarm.ext_proc
               typed_config:
                 "@type": type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
                 grpc_service:
@@ -239,7 +242,7 @@ kubectl apply -f <ENVOYFILTER_FILE_NAME>.yaml
           patch:
             operation: INSERT_BEFORE
             value:
-              name: envoy.filters.http.ext_proc
+              name: wallarm.ext_proc
               typed_config:
                 '@type': type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
                 failure_mode_allow: <TRUE/FALSE>
@@ -304,7 +307,7 @@ kubectl apply -f <ENVOYFILTER_FILE_NAME>.yaml
           patch:
             operation: INSERT_BEFORE
             value:
-              name: envoy.filters.http.ext_proc
+              name: wallarm.ext_proc
               typed_config:
                 '@type': type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
                 failure_mode_allow: <TRUE/FALSE>
@@ -447,7 +450,7 @@ spec:
     patch:
       operation: INSERT_BEFORE
       value:
-        name: envoy.filters.http.ext_proc
+        name: wallarm.ext_proc
         typed_config:
           '@type': type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
           failure_mode_allow: false
@@ -527,7 +530,7 @@ spec:
     patch:
       operation: INSERT_BEFORE
       value:
-        name: envoy.filters.http.ext_proc
+        name: wallarm.ext_proc
         typed_config:
           '@type': type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
           failure_mode_allow: false
@@ -604,7 +607,7 @@ This method uses `ExtProcPerRoute` configuration and is based on the `route.name
     ```
 1. Deploy a single `EnvoyFilter` in the `istio-system` namespace to mirror all ingress traffic and exclude selected routes based on their names.
 
-    In the following example, all traffic is mirrored except for `httpbin2` and `httpbin4`, which are explicitly excluded:
+    In the following example, all traffic is mirrored except for `httpbin2` and `httpbin4`, which are explicitly excluded. The keys under `typed_per_filter_config` must match the name of the Wallarm filter, `wallarm.ext_proc`:
 
     ```yaml
     apiVersion: networking.istio.io/v1alpha3
@@ -629,7 +632,7 @@ This method uses `ExtProcPerRoute` configuration and is based on the `route.name
         patch:
           operation: INSERT_BEFORE
           value:
-            name: envoy.filters.http.ext_proc
+            name: wallarm.ext_proc
             typed_config:
               '@type': type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
               failure_mode_allow: false
@@ -689,7 +692,7 @@ This method uses `ExtProcPerRoute` configuration and is based on the `route.name
           operation: MERGE
           value:
             typed_per_filter_config:
-              envoy.filters.http.ext_proc:
+              wallarm.ext_proc:
                 '@type': type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExtProcPerRoute
                 disabled: true
 
@@ -706,7 +709,7 @@ This method uses `ExtProcPerRoute` configuration and is based on the `route.name
           operation: MERGE
           value:
             typed_per_filter_config:
-              envoy.filters.http.ext_proc:
+              wallarm.ext_proc:
                 '@type': type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExtProcPerRoute
                 disabled: true
     ```
@@ -721,7 +724,7 @@ If you are running Envoy outside Istio, insert the filter and cluster directly i
     ...
 
     http_filters:
-    - name: ext_proc
+    - name: wallarm.ext_proc
       typed_config:
         "@type": type.googleapis.com/envoy.extensions.filters.http.ext_proc.v3.ExternalProcessor
         grpc_service:
@@ -763,7 +766,8 @@ If you are running Envoy outside Istio, insert the filter and cluster directly i
 
 To upgrade the filter:
 
-1. Re-apply your `EnvoyFilter` if schema changes are introduced:
+1. If your `EnvoyFilter` names the Wallarm filter `envoy.filters.http.ext_proc`, as earlier versions of this guide did, rename it to `wallarm.ext_proc` (see [step 2](#2-configure-istio-envoy-to-forward-traffic-to-the-wallarm-node)). Also rename the `typed_per_filter_config` keys that refer to the Wallarm filter, for example in [route exclusions](#excluding-specific-domains-or-routes).
+1. Re-apply your `EnvoyFilter` if schema changes are introduced or the filter was renamed:
 
     ```
     kubectl apply -f <UPDATED_ENVOYFILTER_FILE_NAME>.yaml
@@ -772,7 +776,9 @@ To upgrade the filter:
 1. Verify the new configuration:
 
     ```
-    istioctl pc listeners -n istio-system <INGRESS_POD> | grep ext_proc
+    istioctl proxy-config listeners -n istio-system <INGRESS_POD> -o json | grep wallarm.ext_proc
     ```
+
+    If the command prints nothing, the Wallarm filter is not applied to this gateway.
 
 Filter upgrades may require a Wallarm node upgrade, especially for major version updates. See the [Native Node changelog](../../updating-migrating/native-node/node-artifact-versions.md) for the self-hosted Node release notes. Regular node updates are recommended to avoid deprecation and simplify future upgrades.
