@@ -80,12 +80,15 @@ Three independent switches — see [Enforcement → Enforcement lanes](enforceme
 
 | Key | Default | Description |
 |---|---|---|
-| `resources.requests.cpu` | `200m` | Per-scanner-pod CPU request. |
+| `resources.requests.cpu` | `50m` (monitor), `200m` (enforce / full / proxy) | Per-scanner-pod CPU request. From 3.15.0 the default follows the profile: a monitor scanner measured under 25m at p95. |
 | `resources.limits.cpu` | `2` | Per-scanner-pod CPU limit. Under burst load (50+ concurrent users with full DNAT) the scanner can reach ~950m; the limit gives headroom. |
-| `resources.requests.memory` | `512Mi` | Per-scanner-pod memory request. |
+| `resources.requests.memory` | `256Mi` (monitor), `512Mi` (enforce / full / proxy) | Per-scanner-pod memory request. |
 | `resources.limits.memory` | `1536Mi` | Per-scanner-pod memory limit. |
+
+A partial `resources` value merges over these defaults: `--set resources.requests.memory=300Mi` keeps the CPU request
+and both limits.
 | `terminationGracePeriodSeconds` | `75` | Must exceed `config.uploadTimeoutSeconds` so in-flight uploads complete during graceful shutdown. |
-| `priorityClassName` | `""` | Empty: the chart's own PriorityClass (high priority, `preemptionPolicy: Never`), so the scanner never evicts other pods to fit on a node. Any other name is used as is. See [Nodes without room for a scanner](deploy.md#nodes-without-room-for-a-scanner). |
+| `priorityClassName` | `""` | Empty: the chart's own PriorityClass (high priority, `preemptionPolicy: Never`), so the scanner never evicts other pods to fit on a node. Any other name is used as is, and that class decides whether the scanner preempts other pods: a class with the default `preemptionPolicy: PreemptLowerPriority` (for example a cluster-wide `high`) lets the scanner evict them. The chart prints a warning on install and upgrade when it is set. See [Nodes without room for a scanner](deploy.md#nodes-without-room-for-a-scanner). |
 | `scheduling.evictToFit` | `false` | `true` uses `system-node-critical`: the scanner evicts lower-priority pods to fit on a full node (behavior before 3.7.0). Ignored when `priorityClassName` is set. |
 | `scheduling.fullNodeFallbackSeconds` | `60` | Upgrade on a node too full for a second scanner pod: seconds the new pod waits for room before the old pod steps aside. `0` = never step aside. |
 
@@ -103,9 +106,97 @@ Three independent switches — see [Enforcement → Enforcement lanes](enforceme
 | Key | Default | Description |
 |---|---|---|
 | `agents.enabled` | `true` | Enables in-process language agents. Required for accurate user attribution on multi-hop calls. |
-| `prometheus.enabled` | `false` | Adds Prometheus scrape annotations to the scanner pod for metrics collection. |
+| `prometheus.enabled` | `false` | From 3.15.0: serves Prometheus metrics (`GET /metrics`, text format) on their own port and adds the `prometheus.io/*` scrape annotations for it. Counts and states only. See [Metrics and alerts](#metrics-and-alerts). |
+| `prometheus.port` | `19093` | Port of the metrics endpoint. The scanner uses the host network, so the port opens on the node IP. |
+| `prometheus.rules.enabled` | `false` | With `prometheus.enabled`: renders a `PrometheusRule` (prometheus-operator) with the scanner alerts below. |
+| `prometheus.rules.labels` | `{}` | Extra labels for the `PrometheusRule`, for example the rule selector of your Prometheus. |
+| `paused` | `false` | From 3.15.0: the kill switch. See [Pausing every scanner](#pausing-every-scanner). |
+| `compatCheck.enabled` | `true` | From 3.15.0: the pre-upgrade compatibility check. See [Upgrade compatibility check](#upgrade-compatibility-check). |
+| `compatCheck.timeoutSeconds` | `180` | Seconds all compatibility probes together may take. |
 | `networkPolicy.enabled` | `false` | Creates a `NetworkPolicy` restricting scanner egress to the backend URL only. |
 | `proxy.handoff.enabled` | `true` | From 3.7.0, with `proxy.enabled`. On an upgrade, the new scanner pod takes over the open connections of the old one on the same node, so database, queue and stream connections survive. Uses the host path `/run/higgs-proxy`. Set `false` to drain connections instead. See [Open connections during an upgrade](deploy.md#open-connections-during-an-upgrade). |
+
+## Metrics and alerts
+
+With `prometheus.enabled: true` every scanner serves these metrics at `http://<node IP>:19093/metrics`:
+
+| Metric | Meaning |
+|---|---|
+| `aih_scanner_build_info{version,commit}` | Always 1. Two versions side by side for hours means a stuck rollout. |
+| `aih_scanner_ready`, `aih_scanner_paused` | Start-up finished; the kill switch is on. |
+| `aih_scanner_enforce_capable`, `aih_scanner_kernel_lane_enabled` | The installation may block; the kernel enforcement lane is loaded (0 in the monitor profile). |
+| `aih_scanner_tc_filters_attached`, `aih_scanner_block_rules_active`, `aih_scanner_bpf_pins` | Enforcement on the node now. |
+| `aih_scanner_loop_heartbeat_age_seconds{loop}` | Seconds since a main loop made progress. |
+| `aih_scanner_last_pulse_timestamp_seconds`, `aih_scanner_pulses_total` | Reporting to AI Hypervisor. |
+| `aih_scanner_pulse_retry_queued_bytes`, `aih_scanner_pulse_retry_dropped_total` | Reports waiting during an outage; reports lost because the buffer was full. |
+| `aih_scanner_scans_total`, `aih_scanner_scans_failed_total` | Container scans. |
+
+`prometheus.rules.enabled: true` adds these alerts:
+
+| Alert | Fires when |
+|---|---|
+| `AIHScannerKernelLaneOutsideEnforce` (critical) | A node carries the scanner's traffic-drop filters while the installation may not block. |
+| `AIHScannerBlockingActive` (info) | The scanner enforces a block. |
+| `AIHScannerPaused` | The kill switch has been on for 30 minutes. |
+| `AIHScannerNotReporting` | A scanner finished no reporting cycle for 15 minutes. |
+| `AIHScannerReportsDropped` | Reports were lost because the outage buffer was full. |
+| `AIHScannerRolloutStuck` | More than one scanner version has run for 2 hours. |
+
+Alert on these metrics rather than on log text. Log lines about blocking carry a stable `event=` key —
+`kernel_block_applied`, `kernel_block_lifted`, `kernel_lane_cleanup`, `scanner_paused`, `scanner_pause_changed`,
+`scanner.loop_stalled` — for log-based tooling.
+
+## Liveness
+
+From 3.15.0 the liveness probe calls `/livez`. It fails when one of the scanner's main loops stops making progress,
+so Kubernetes restarts a hung scanner. A slow or unreachable AI Hypervisor never fails it. The readiness probe still
+reports start-up only.
+
+## Pausing every scanner
+
+`paused: true` stops every scanner without deleting anything:
+
+1. Set `paused: true` in your values (GitOps: commit it; Helm: `helm upgrade … --reuse-values --set paused=true`).
+2. The chart changes only the `<release>-control` ConfigMap. The DaemonSet does not roll out.
+3. Within seconds each scanner restarts its container in the paused state: it removes its traffic-drop filters and
+   pinned BPF objects, captures nothing, discovers nothing, reports nothing, and is Ready again.
+4. To resume, set `paused: false` the same way.
+
+Without GitOps you can also patch the ConfigMap directly:
+
+```bash
+kubectl -n higgs-system patch configmap aih-scanner-control -p '{"data":{"paused":"true"}}'
+```
+
+With Argo CD self-heal on, a direct patch is put back to the Git value: change the value in Git instead.
+
+## Node check
+
+To confirm what the scanner leaves in the kernel of each node, run the read-only node check in every scanner pod:
+
+```bash
+kubectl -n higgs-system get pods -l higgs.wallarm.com/name=aih-scanner -o name \
+  | xargs -I{} kubectl -n higgs-system exec {} -c scanner -- /usr/local/bin/higgs-scanner --node-check
+```
+
+Each node prints one line, `NODE-CHECK <node> PASS` or `FAIL`, followed by every traffic-drop filter, pinned BPF
+object and egress program it found. In the monitor profile, or while paused, any finding is a defect; in the enforce
+and full profiles they are expected while something is blocked.
+
+## Upgrade compatibility check
+
+From 3.15.0 an upgrade first runs the `<release>-compat-check` Job (a Helm pre-upgrade hook; Argo CD runs it as a
+PreSync hook). For every distinct node build (OS image, kernel, container runtime, architecture) it starts one
+short-lived pod with the new image and the scanner's exact security settings. If a node would reject the new scanner
+pods — for example `Cannot enforce AppArmor` on nodes without AppArmor — the upgrade or the sync fails with that
+reason, and the running scanners stay untouched. Read the reason with:
+
+```bash
+kubectl -n higgs-system logs job/aih-scanner-compat-check
+```
+
+The probe pods are deleted after the check. The check is skipped on a first installation. It needs `rbac.create`;
+`compatCheck.enabled: false` turns it off.
 
 ## Inspecting current configuration
 
@@ -128,7 +219,7 @@ To change Helm values, re-run `helm upgrade`:
 ```bash
 helm upgrade aih-scanner wallarm/aih-scanner \
   --namespace higgs-system \
-  --version 2.11.1 \
+  --version 3.15.0 \
   --reuse-values \
   --set <KEY>=<NEW_VALUE>
 ```
