@@ -12,6 +12,20 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 
 [How to upgrade](all-in-one.md)
 
+### 0.25.14 (2026-12-08)
+
+* Fixed excessive memory consumption of [per-host statistics](../../installation/native-node/all-in-one-conf.md#metricsper_host_stats) on nodes with many CPUs — the 2048-host limit now applies to the node as a whole instead of to each worker
+
+### 0.25.13 (2026-11-21)
+
+* Bumped the base components to NGINX Node 6.13.7
+* Fixed [API Sessions](../../api-sessions/overview.md) grouping when the session key is a parameter masked by a sensitive data rule — the session ID is now calculated before masking
+* Bumped Go version to 1.27.4
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-97054](https://nvd.nist.gov/vuln/detail/CVE-2026-97054)
+    * [CVE-2026-114613](https://nvd.nist.gov/vuln/detail/CVE-2026-114613)
+
 ### 0.25.12 (2026-11-16)
 
 * Bumped the base components to NGINX Node 6.13.5
@@ -377,6 +391,33 @@ The Helm chart for the Native Node is used for self-hosted node deployments with
 
 [How to upgrade](helm-chart.md)
 
+### 0.25.14 (2026-12-08)
+
+* Fixed excessive memory consumption of [per-host statistics](../../installation/native-node/all-in-one-conf.md#metricsper_host_stats) on nodes with many CPUs — the 2048-host limit now applies to the node as a whole instead of to each worker
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-107493](https://nvd.nist.gov/vuln/detail/CVE-2026-107493)
+    * [CVE-2026-84786](https://nvd.nist.gov/vuln/detail/CVE-2026-84786)
+    * [CVE-2026-124709](https://nvd.nist.gov/vuln/detail/CVE-2026-124709)
+    * [CVE-2026-121482](https://nvd.nist.gov/vuln/detail/CVE-2026-121482)
+    * [CVE-2026-107494](https://nvd.nist.gov/vuln/detail/CVE-2026-107494)
+    * [CVE-2026-84785](https://nvd.nist.gov/vuln/detail/CVE-2026-84785)
+
+### 0.25.13 (2026-11-21)
+
+* Bumped the base components to NGINX Node 6.13.7
+* Bumped the base image to Alpine 3.24
+* Fixed [API Sessions](../../api-sessions/overview.md) grouping when the session key is a parameter masked by a sensitive data rule — the session ID is now calculated before masking
+* Bumped Go version to 1.27.4
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-95691](https://nvd.nist.gov/vuln/detail/CVE-2026-95691)
+    * [CVE-2026-95692](https://nvd.nist.gov/vuln/detail/CVE-2026-95692)
+    * [CVE-2026-88823](https://nvd.nist.gov/vuln/detail/CVE-2026-88823)
+    * [CVE-2026-107496](https://nvd.nist.gov/vuln/detail/CVE-2026-107496)
+    * [CVE-2026-88822](https://nvd.nist.gov/vuln/detail/CVE-2026-88822)
+    * [CVE-2026-97054](https://nvd.nist.gov/vuln/detail/CVE-2026-97054)
+
 ### 0.25.12 (2026-11-16)
 
 * Bumped the base components to NGINX Node 6.13.5
@@ -710,6 +751,34 @@ The Helm chart for the Native Node is used for self-hosted node deployments with
 The Docker image for the Native Node is used for self-hosted node deployment with the [connectors](../../installation/nginx-native-node-internals.md#connectors_1).
 
 [How to upgrade](docker-image.md)
+
+### 0.25.14 (2026-12-08)
+
+* Fixed excessive memory consumption of [per-host statistics](../../installation/native-node/all-in-one-conf.md#metricsper_host_stats) on nodes with many CPUs — the 2048-host limit now applies to the node as a whole instead of to each worker
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-107493](https://nvd.nist.gov/vuln/detail/CVE-2026-107493)
+    * [CVE-2026-84786](https://nvd.nist.gov/vuln/detail/CVE-2026-84786)
+    * [CVE-2026-124709](https://nvd.nist.gov/vuln/detail/CVE-2026-124709)
+    * [CVE-2026-121482](https://nvd.nist.gov/vuln/detail/CVE-2026-121482)
+    * [CVE-2026-107494](https://nvd.nist.gov/vuln/detail/CVE-2026-107494)
+    * [CVE-2026-84785](https://nvd.nist.gov/vuln/detail/CVE-2026-84785)
+
+### 0.25.13 (2026-11-21)
+
+* Bumped the base components to NGINX Node 6.13.7
+* Bumped the base image to Alpine 3.24
+* Fixed [API Sessions](../../api-sessions/overview.md) grouping when the session key is a parameter masked by a sensitive data rule — the session ID is now calculated before masking
+* Bumped Go version to 1.27.4
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-95691](https://nvd.nist.gov/vuln/detail/CVE-2026-95691)
+    * [CVE-2026-95692](https://nvd.nist.gov/vuln/detail/CVE-2026-95692)
+    * [CVE-2026-88823](https://nvd.nist.gov/vuln/detail/CVE-2026-88823)
+    * [CVE-2026-107496](https://nvd.nist.gov/vuln/detail/CVE-2026-107496)
+    * [CVE-2026-88822](https://nvd.nist.gov/vuln/detail/CVE-2026-88822)
+    * [CVE-2026-97054](https://nvd.nist.gov/vuln/detail/CVE-2026-97054)
+    * [CVE-2026-114613](https://nvd.nist.gov/vuln/detail/CVE-2026-114613)
 
 ### 0.25.12 (2026-11-16)
 
