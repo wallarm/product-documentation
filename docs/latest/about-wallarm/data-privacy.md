@@ -10,7 +10,7 @@ Wallarm protects your APIs and AI applications. To do this, Wallarm products ins
 | Where is my traffic inspected? | Where the Wallarm Node runs: in your own infrastructure if you host it yourself, or in Wallarm-run cloud regions that you select if you use Security Edge. |
 | What data reaches Wallarm? | Mostly security data: details of attacks and vulnerabilities, traffic statistics, and the list of your APIs. The content of legitimate API requests stays where the Node runs. Security Edge also keeps a short log entry for each request. AI Hypervisor is different: it sends the text of AI requests and responses, with personal data masked. See [what each product sees and sends](#what-each-product-sees-and-sends). |
 | Where is my data stored? | Mainly in the Wallarm Cloud you sign up for: EU or US. Some products and services keep data in the United States for all customers. See [where your data is stored](#where-your-data-is-stored). |
-| Does Wallarm use AI models on my data? | Yes, in some features. Data from these features is sent to an AI model provider: Amazon Bedrock, OpenAI, Google, or Anthropic. See [how Wallarm uses AI models](#how-wallarm-uses-ai-models). |
+| Does Wallarm use AI models on my data? | Yes, in some features. Data from these features is sent to an AI model provider: Amazon Bedrock, OpenAI, or Google. See [how Wallarm uses AI models](#how-wallarm-uses-ai-models). |
 | Who can see my data? | Your team in Wallarm Console, and a limited group of Wallarm staff who run and support the service. Actions taken by Wallarm support appear in your audit log. |
 | Is my data encrypted? | Yes. Data is encrypted in transit with TLS and at rest in the Wallarm Cloud. |
 | Which laws and standards apply? | The EU General Data Protection Regulation (GDPR), the UK GDPR, and the Swiss Federal Act on Data Protection (FADP). Wallarm is audited annually under SOC 2 Type II. |
@@ -82,7 +82,7 @@ Security Edge keeps data in the following places:
 | Place | Location | What it holds | How long |
 | --- | --- | --- | --- |
 | Edge Node | The regions you select. | Your requests and responses, in memory while they are inspected.<br><br>Large request bodies are written to temporary storage during processing. If you turn on [cache rules](../installation/security-edge/inline/cache-rules.md), cached responses are kept in temporary storage too. | For the duration of each request.<br><br>Cached responses expire on the schedule you set, or after 30 minutes without use. |
-| Wallarm operations monitoring | The United States. | Log entries for each request: the client IP address, the full URL including query parameters, the `User-Agent` and `Referer` headers, and the response code. Request bodies, cookies, and `Authorization` headers are not logged.<br><br>Health and performance metrics of the Edge Nodes. | 14 days. |
+| Wallarm operations monitoring | The United States. | Log entries for each request: the client IP address, the full URL including query parameters, the `User-Agent` and `Referer` headers, and the response code. Request bodies, cookies, and `Authorization` headers are not logged. | 14 days. |
 | Wallarm management systems | The United States. | For Security Edge Inline, TLS certificates and private keys for your domains.<br><br>[mTLS](../installation/security-edge/inline/mtls.md) client keys, if you use them.<br><br>A copy of your Security Edge settings, used to deploy your Edge Nodes. | While your Security Edge deployment exists. |
 
 The Wallarm Cloud you use decides which Edge Node regions are available. To keep traffic inspection in Europe, sign up for the EU Cloud and select European regions only when you [deploy Security Edge](../installation/security-edge/inline/deployment.md#1-provider-and-region). The EU Cloud also offers the UAE North region, which is outside Europe. Do not select it if your data must stay in Europe.
@@ -125,10 +125,9 @@ Wallarm Console stores your users' names and email addresses, their settings, an
 
 To run and improve Console, Wallarm uses the following services. They receive data about your users and how they use Console:
 
-* **Product analytics** (Amplitude, in the United States): which pages and features your users open, with their user ID, account name, plan, and role. Amplitude also records Console sessions, which can include what was on the screen. Recordings are kept for 90 days.
+* **Product analytics** (Amplitude, in the United States): which pages and features your users open, with their user ID, account name, plan, and role. Amplitude also records Console sessions to show how pages are used. The data shown on the screen is masked in the recordings. Recordings are kept for 90 days.
 * **Error reports** (Sentry, in the United States): technical details of errors, with the user's ID and name.
 * **Email delivery** (SparkPost, in the United States): notifications, reports, and invitations that Wallarm sends by email, including their content.
-* **Forms** (HubSpot): sign-up, trial, and demo request forms.
 
 ## How Wallarm uses AI models
 
@@ -136,11 +135,11 @@ Some Wallarm features use large language models (LLMs) to analyze data. In these
 
 | Feature | What is sent | Provider |
 | --- | --- | --- |
-| AI analysis of security events: AI agents that review false positives, investigate unusual attacks, and write summaries and briefings. | Details of attacks and false positives, including the values found in attacked parts of requests. | Amazon Bedrock, in Wallarm's AWS account. For the US Cloud, in the United States. For the EU Cloud, in Sweden; requests can also be processed in other regions, including outside the EU. |
+| AI analysis of security events: AI agents that review false positives, investigate unusual attacks, and write summaries and briefings. | Details of attacks and false positives, including the values found in attacked parts of requests. | Amazon Bedrock, in Wallarm's AWS account. For the US Cloud, in the United States. For the EU Cloud, in Sweden. |
 | [AI Payload Inspection](../agentic-ai/ai-payload-inspection.md) and other AI-based mitigation controls, only if you create them. | The parts of requests, or the requests of a session, that the control checks, and the instructions you write. | OpenAI (ChatGPT) or Google (Gemini), as you choose. |
 | [Session grouping suggestions](../api-sessions/setup.md) in API Sessions. | Names of headers and cookies from API Discovery, sample values where available, and host names. | OpenAI. |
 | [Sensitive business flows](../api-discovery/sbf.md) in API Discovery. | Endpoints from API Discovery. | Google (Gemini). |
-| AI assistant in Wallarm Console. | What you type in the chat. | Anthropic (Claude). |
+| AI assistant in Wallarm Console. | What you type in the chat. | Amazon Bedrock, in Wallarm's AWS account. |
 
 ## Integrations you set up
 
@@ -172,9 +171,7 @@ Wallarm staff access customer data only when needed to run and support the servi
 * **Technical Support** can open your Wallarm account to help you. Every change they make appears in your [audit log](../user-guides/settings/audit-log.md#actors) with **Technical support** as the actor.
 * **Engineers who run the service** can access the systems that store your data, for operations and incident response.
 
-Wallarm staff work from several countries. The list of sub-processors, available on request, names the Wallarm companies whose staff may access your data.
-
-Access follows the principle of least privilege: each person gets only the access their job requires. Staff sign in through company single sign-on with multi-factor authentication. Access to production systems also goes through a VPN and is limited to named groups. Access is removed within 24 hours when a person leaves Wallarm or changes role.
+Access follows the principle of least privilege: each person gets only the access their job requires. Staff sign in with their company Google accounts through single sign-on. Access to production systems also goes through a VPN and is limited to named groups. Access is removed within 24 hours when a person leaves Wallarm or changes role.
 
 ### Service providers
 
@@ -184,12 +181,11 @@ Wallarm uses the following providers to run its products:
 | --- | --- | --- |
 | Google Cloud | Wallarm Cloud; API Attack Surface Management scanners. | The Netherlands (EU Cloud); the United States (US Cloud). |
 | ClickHouse Cloud | Database for attack and session data in the Wallarm Cloud. | Ireland (EU Cloud); the United States (US Cloud). |
-| Amazon Web Services | Storage of security data for analysis; Edge Nodes in AWS regions; Security Edge operations; AI Hypervisor; Infrastructure Discovery; AI analysis through Amazon Bedrock. | Ireland (EU Cloud storage); Sweden (EU Cloud AI analysis); regions you select (Edge Nodes); the United States. |
+| Amazon Web Services | Storage of security data for analysis; Edge Nodes in AWS regions; Security Edge operations; AI Hypervisor; Infrastructure Discovery; AI features through Amazon Bedrock. | Ireland (EU Cloud storage); Sweden (EU Cloud AI analysis); regions you select (Edge Nodes); the United States. |
 | Microsoft Azure | Edge Nodes in Azure regions. | Regions you select. |
 | Let's Encrypt | Issues TLS certificates for your Security Edge domains. Receives your domain names only. | The United States. |
-| OpenAI, Google, Anthropic | AI features listed in [how Wallarm uses AI models](#how-wallarm-uses-ai-models). | Not limited to the EU. |
+| OpenAI, Google | AI features listed in [how Wallarm uses AI models](#how-wallarm-uses-ai-models). | Not limited to the EU. |
 | Amplitude, Sentry, SparkPost | Wallarm Console analytics, error reports, and email. | The United States. |
-| HubSpot | Sign-up and demo request forms. | To be confirmed. |
 
 ## How your data is protected
 
