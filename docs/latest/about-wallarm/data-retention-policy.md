@@ -1,6 +1,6 @@
 # Data retention policy
 
-This policy outlines retention periods for different datasets collected by Wallarm and stored in the Wallarm Cloud.
+This policy outlines retention periods for different datasets collected by Wallarm and stored in the Wallarm Cloud. For retention outside the Wallarm Cloud, such as in AI Hypervisor and Security Edge, see [Data Privacy in Wallarm](data-privacy.md#retention-and-deletion).
 
 | Dataset                                                                                                                                                                                                                                | Retention period |
 |----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------|

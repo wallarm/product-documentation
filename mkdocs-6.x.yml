@@ -139,7 +139,6 @@ nav:
         - NGINX Overrides: installation/security-edge/inline/nginx-overrides.md
         - Upgrade & Management: installation/security-edge/inline/upgrade-and-management.md
       - Connectors: installation/security-edge/se-connector.md
-      - Data Privacy: installation/security-edge/data-privacy.md
     - Kubernetes:
       - Istio: installation/connectors/istio.md
       - Gloo Gateway: installation/connectors/gloo.md
@@ -503,6 +502,7 @@ nav:
       - Request Examples: api/request-examples.md
 
     - Attack Types: attacks-vulns-list.md
+    - Data Privacy: about-wallarm/data-privacy.md
     - Data Retention Policy: about-wallarm/data-retention-policy.md
     - Shared Responsibility Model: about-wallarm/shared-responsibility.md
     - Comparing Wallarm to Other Solutions: reference/comparing-wallarm-to-other-solutions.md

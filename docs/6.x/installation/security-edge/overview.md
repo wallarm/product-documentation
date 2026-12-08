@@ -36,6 +36,6 @@ Security Edge service provides a secure cloud environment where Wallarm Nodes ar
 
 ## Data privacy
 
-To learn where Security Edge processes and stores your data, who can access it, and which privacy laws apply, see [Data Privacy in Security Edge](data-privacy.md).
+To learn where Security Edge processes and stores your data, who can access it, and which privacy laws apply, see [Data Privacy in Wallarm](../../about-wallarm/data-privacy.md#security-edge).
 
 <link rel="stylesheet" href="/supported-platforms.css" />
