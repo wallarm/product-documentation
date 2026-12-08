@@ -83,7 +83,8 @@ egressProxy:
   noProxy: 10.0.0.0/8         # optional, added to the defaults
 ```
 
-- The scanner sends backend traffic through the proxy.
+- The scanner sends backend traffic through the proxy. From 3.16.0 so do the upgrader (automatic updates), the
+  admission webhook and the classifier pool.
 - The Kubernetes API server, cluster DNS names (`.svc`, `.cluster.local`), loopback and instance metadata
   always stay direct.
 

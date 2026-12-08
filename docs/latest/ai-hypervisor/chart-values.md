@@ -90,6 +90,7 @@ and both limits.
 | `terminationGracePeriodSeconds` | `75` | Must exceed `config.uploadTimeoutSeconds` so in-flight uploads complete during graceful shutdown. |
 | `priorityClassName` | `""` | Empty: the chart's own PriorityClass (high priority, `preemptionPolicy: Never`), so the scanner never evicts other pods to fit on a node. Any other name is used as is, and that class decides whether the scanner preempts other pods: a class with the default `preemptionPolicy: PreemptLowerPriority` (for example a cluster-wide `high`) lets the scanner evict them. The chart prints a warning on install and upgrade when it is set. See [Nodes without room for a scanner](deploy.md#nodes-without-room-for-a-scanner). |
 | `scheduling.evictToFit` | `false` | `true` uses `system-node-critical`: the scanner evicts lower-priority pods to fit on a full node (behavior before 3.7.0). Ignored when `priorityClassName` is set. |
+| `rollout.maxSurge` | `1` | From 3.16.0. How many nodes start their new scanner at once during an upgrade: a number or a percentage of the nodes (`"25%"`). `1` rolls one node at a time, about a minute each. `updateStrategy` applies only with `rollout.surge: false`. |
 | `scheduling.fullNodeFallbackSeconds` | `60` | Upgrade on a node too full for a second scanner pod: seconds the new pod waits for room before the old pod steps aside. `0` = never step aside. |
 
 ## Disk and retention
@@ -197,6 +198,78 @@ kubectl -n higgs-system logs job/aih-scanner-compat-check
 
 The probe pods are deleted after the check. The check is skipped on a first installation. It needs `rbac.create`;
 `compatCheck.enabled: false` turns it off.
+
+## Editions
+
+From 3.16.0 the chart installs one of two editions of the same release:
+
+| `edition` | Image | What it does |
+|---|---|---|
+| `full` (default) | `wallarm/aih-scanner:<version>` | Every capability the profile enables, including enforcement |
+| `promo` | `wallarm/aih-scanner:<version>-sensor` | Observation only. The image contains no enforcement code; the chart uses the monitor profile and refuses to render if any action (enforce, proxy, webhook, agents, onboard, adopt, podSecurity, coreDNSPatch, broker) is turned on |
+
+Automatic updates keep the edition: a `promo` installation moves to the next `-sensor` release, never to the `full`
+image.
+
+### Upgrading from Promo to Full without running a command
+
+With `edition: promo` and `preconsent: true`, the scanner becomes Full on its own when your subscription includes
+it. Everything Full uses is created at installation time, so a security review covers it:
+
+| Object | State until Full |
+|---|---|
+| `<release>-enforcer-<capability>` ClusterRoles | Not bound: they grant nothing |
+| `<release>-webhook` Deployment and MutatingWebhookConfiguration | 0 replicas; the webhook matches no pod |
+| `<release>-full-edition` ConfigMap | The Full pod template and configuration, as `profile: full` renders them |
+| Classifier, token and CA objects the Full pods mount; `<release>-classifier-scorer` | Present but unused; the classifier pool runs 0 replicas |
+| `<release>-bpf-pin-cleanup` pre-delete hooks | Run on `helm uninstall` and remove the scanner's kernel objects and tagged iptables rules |
+| `<release>-installer` ClusterRole and Role | The upgrader may bind only the roles above and update the scanner, webhook and classifier pool, each by name |
+
+The upgrader switches to Full only when the signed configuration bundle names the Full edition, the scanners run the
+`-sensor` image, and scanner rollouts are not paused in **Settings → Scanners**. If the new pods are not ready in
+time, it restores the previous pod template and configuration exactly. Each step is reported in **Settings →
+Scanners**. Full is never switched back to Promo automatically, and `gitops: true` turns this off (Git owns the
+specification).
+
+To see what was bound:
+
+```bash
+kubectl get clusterrolebinding -l higgs.wallarm.com/installed-by=installer
+```
+
+`helm uninstall` removes these bindings with their roles.
+
+## Running when the platform is unreachable
+
+With `configBundle.enabled: true`, every scanner also reads its configuration (enforcement rules, DLP policy, blocks,
+runtime settings) from a signed, encrypted bundle on a CDN, and keeps the last bundle it accepted. While the platform
+answers, the platform wins; the scanner checks the bundle every 15 minutes so that the fallback is known to work. A
+bundle is accepted only if it is signed by your tenant's key, names your tenant, is not older than the one already
+applied, and every part decrypts with the scanner's key.
+
+### Serving a mirror
+
+If your clusters cannot reach the CDN, serve a copy of the bundle from your own S3 bucket, MinIO or web server. The
+copy needs no protection: it is signed and encrypted.
+
+1. Export the bundle from any running scanner (it has one within 15 minutes of reaching the CDN):
+
+    ```bash
+    kubectl -n higgs-system exec <scanner pod> -c scanner -- /usr/local/bin/higgs-scanner --bundle-export > bundle.tar
+    ```
+
+    The command ends with `bundle-export: tenant <id> seq <n>, <k> objects + manifest`.
+1. Unpack the archive at the root of your mirror, keeping its paths, for example `tar -xf bundle.tar -C <web root>`.
+1. Add the mirror to the scanner values:
+
+    ```yaml
+    configBundle:
+      enabled: true
+      mirrors: ["https://mirror.example.internal"]
+    ```
+
+1. Repeat the export after rule changes that the mirror should carry. A scanner that already holds a newer bundle
+   ignores an older mirror.
 
 ## Inspecting current configuration
 
