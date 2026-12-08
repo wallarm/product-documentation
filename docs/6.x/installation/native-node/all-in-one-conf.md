@@ -1236,6 +1236,8 @@ Set to `false` to disable these metrics and reduce metric cardinality in environ
 
 Default: `true` (per-host statistics are collected).
 
+The node tracks per-host and per-application statistics for at most 2048 hosts. Starting from Native Node 0.25.14, this limit is shared by all workers. In earlier versions, the limit applied to each worker separately, so memory consumption grew with the number of CPUs when clients sent many distinct `Host` values. On these versions, set `per_host_stats: false` to avoid the problem.
+
 Supported in Native Node 0.24.1 and later.
 
 ### health_check.enabled
