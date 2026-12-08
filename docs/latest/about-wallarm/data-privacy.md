@@ -213,7 +213,7 @@ When your contract ends, Wallarm deletes your data from the Wallarm Cloud within
 
 **SOC 2 Type II.** An independent auditor checks Wallarm's security controls every year under the SOC 2 Type II standard. You can request the latest report under a non-disclosure agreement.
 
-**Other certifications.** Wallarm does not currently hold ISO 27001 or PCI DSS certification. If your API traffic carries payment card data, [mask card numbers](../user-guides/rules/sensitive-data-rule.md) so that they do not reach the Wallarm Cloud.
+**Payment card data.** If your API traffic carries payment card data, [mask card numbers](../user-guides/rules/sensitive-data-rule.md) so that they do not reach the Wallarm Cloud.
 
 ## Documents you can request
 
