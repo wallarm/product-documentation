@@ -135,6 +135,7 @@ nav:
         - NGINX Overrides: installation/security-edge/inline/nginx-overrides.md
         - Upgrade & Management: installation/security-edge/inline/upgrade-and-management.md
       - Connectors: installation/security-edge/se-connector.md
+      - Data Privacy: installation/security-edge/data-privacy.md
     - Kubernetes:
       - Istio: installation/connectors/istio.md
       - Gloo Gateway: installation/connectors/gloo.md

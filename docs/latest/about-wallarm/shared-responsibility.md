@@ -27,6 +27,8 @@ In this deployment form, both Wallarm filtering nodes and Wallarm Cloud componen
 * Providing you with a copy of the latest Wallarm SOC 2 Type II audit report if requested.
 * Developing, and if necessary, implementing a business continuity and disaster recovery plan (BCDRP) that will aid in the continuation of services provided by Wallarm.
 
+For where Security Edge processes and stores your data and who can access it, see [Data Privacy in Security Edge](../installation/security-edge/data-privacy.md).
+
 **Client responsibilities**
 
 * Practicing removal of user accounts for any users who have been terminated and were previously involved in any material functions or activities associated with Wallarm’s services.

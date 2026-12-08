@@ -2,6 +2,9 @@
 
 You can have full visibility and control over which data is exported from Wallarm node to Cloud. This article describes how to achieve this.
 
+!!! info "Security Edge"
+    If Wallarm hosts the Node for you with Security Edge, see [Data Privacy in Security Edge](../installation/security-edge/data-privacy.md) for where the Edge Node processes and stores data, who can access it, and which privacy laws apply.
+
 ## Overview
 
 !!! info "Shared responsibility"
