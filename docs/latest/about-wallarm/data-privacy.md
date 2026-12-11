@@ -62,7 +62,7 @@ You choose the EU Cloud or the US Cloud when you sign up. The Wallarm Cloud runs
 | Amazon Web Services | Storage of security data | Ireland | The United States |
 | Amazon Bedrock (AWS) | [AI models](#ai-models) | Sweden | The United States |
 
-Data is encrypted in transit with TLS and at rest with 256-bit keys.
+Data is encrypted in transit with TLS. At rest, it is encrypted by the cloud providers that store it.
 
 ### Who can access your data
 
@@ -141,7 +141,7 @@ Users you add to your Wallarm account can access your data, and so can Wallarm s
 
 ### Is my data encrypted?
 
-Yes. Data is encrypted in transit with TLS and at rest with 256-bit keys.
+Yes. Data is encrypted in transit with TLS. At rest, it is encrypted by the cloud providers that store it.
 
 ### Which laws and standards apply?
 
