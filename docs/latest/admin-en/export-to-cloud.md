@@ -19,7 +19,7 @@ This is what data is sent from Wallarm node to Cloud and how you can control it:
 | **Statistics and metadata** | To see your traffic - normal and malicious.| Number of requests, their sources and targets. No sensitive data ever. | <ul><li>Limit IP addresses allowed to request statistics</li></ul>[Details...](#statistics-and-metadata) |
 | **Attacks, Incidents** | To analyze a security event and apply measures. | Full HTTP data of malicious request. | <ul><li>Mask sensitive data</li><li>Limit data export rules</li><li>Limited data export exceptions</li><li>Sensitive data types</li></ul>[Details...](#attacks-incidents) |
 | **API Sessions** | To see full sequence of connected actions (session). | Request metadata + what you chose (context parameters). | <ul><li>Session context parameters (with hashing)</li></ul>[Details...](#api-sessions) |
-| **API Discovery** | To see your actual and complete API inventory. | Endpoint, parameter names and statistics on them. | No need, it is safe. <br> [Details...](#api-discovery) |
+| **API Discovery** | To see your actual and complete API inventory. | Hosts, endpoint paths, parameter names and statistics on them, response content type; for MCP servers, the names and descriptions of their primitives. | No need, it is safe. <br> [Details...](#api-discovery) |
 | **Security Issues** | To see security flaws in your infrastructure. | Host name and endpoint address (URL) and parameter name with vulnerability. | No need, it is safe. <br> [Details...](#security-issues) |
 
 ## Statistics and metadata
@@ -88,7 +88,14 @@ To control:
 **What data is sent and how to control**
 
 * Metadata of requests, based on which [API Discovery](../api-discovery/overview.md) builds and automatically updates the list of your API hosts and endpoints, for each endpoint - a list of its request and response parameters.
-* Wallarm does not send the values that are specified in the parameters to the Cloud. Only the endpoint, parameter names and statistics on them are sent.
+* What is sent:
+
+    * Hosts and endpoint paths. A path includes the values of its path parameters: the node replaces numeric, UUID, and hex identifiers with placeholders, and sends other path segments as they are.
+    * Names of request and response parameters, their data types, and statistics on them.
+    * The value of the response `Content-Type` header.
+    * For [MCP servers](../api-discovery/exploring.md#mcp-servers): the name (for resources, the URI or URI template), title, description, and MIME type of each tool, prompt, and resource; the name, title, description, and type of each argument; and the server version. The node takes them from the MCP server's own responses that list its primitives and from its initialization response.
+
+* Wallarm does not send the values of request and response parameters to the Cloud.
 
 ## Security issues
 
