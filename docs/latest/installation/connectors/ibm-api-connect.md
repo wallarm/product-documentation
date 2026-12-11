@@ -16,7 +16,7 @@
 
 To integrate Wallarm with IBM API Connect, **deploy a Wallarm node externally** and **configure IBM API Gateway to proxy traffic to the node** for inspection.
 
-The Wallarm connector for IBM API Connect supports only [in-line](../inline/overview.md) traffic analysis:
+The Wallarm connector for IBM API Connect supports [in-line](../inline/overview.md) traffic analysis. Starting with policy version 1.0.2, it also supports [out-of-band](../oob/overview.md) traffic analysis, enabled with the [`failSafeBlock`](#3-integrate-wallarm-inspection-steps-into-the-assembly-pipeline) parameter set to `false`.
 
 ![](../../images/waf-installation/gateways/ibm/ibm-traffic-flow-inline.png)
 
@@ -116,7 +116,7 @@ x-ibm-configuration:
   assembly:
     execute:
       - wallarm_pre:
-          version: 1.0.1
+          version: <POLICY_VERSION>
           title: wallarm_pre
           wallarmNodeAddress: <WALLARM_NODE_URL>
       - invoke:
@@ -126,18 +126,20 @@ x-ibm-configuration:
           target-url: $(target-url)$(request.path)?$(request.query-string)
           persistent-connection: true
       - wallarm_post:
-          version: 1.0.1
+          version: <POLICY_VERSION>
           title: wallarm_post
           wallarmNodeAddress: <WALLARM_NODE_URL>
 ...
 ```
+
+Set `version` to the version of the registered Wallarm policies: the `info.version` value of `wallarm-pre.yaml` in `wallarm-pre.zip`. Both policies use the same version number.
 
 Supported properties in Wallarm policies:
 
 | Parameter | Step name | Description | Required? |
 | --------- | --------- | ----------- | --------- |
 | `wallarmNodeAddress` | `wallarm_pre`, `wallarm_post` | Wallarm Node instance URL. | Yes |
-| `failSafeBlock` | `wallarm_pre`, `wallarm_post` | If `true` (default), blocks the request or response if the Wallarm Node is unavailable or returns an error during request/response forwarding. | No |
+| `failSafeBlock` | `wallarm_pre`, `wallarm_post` | If `true` (default), blocks the request or response if the Wallarm Node is unavailable or returns an error during request/response forwarding.<br>In policy version 1.0.2+, `false` enables out-of-band analysis: the policies send a copy of the request and response to the Wallarm Node and never block traffic. | No |
 
 ### 4. Publish your product with the updated API
 
@@ -193,7 +195,7 @@ x-ibm-configuration:
   assembly:
     execute:
       - wallarm_pre:
-          version: 1.0.1
+          version: <POLICY_VERSION>
           title: wallarm_pre
           wallarmNodeAddress: <WALLARM_NODE_URL>
       - invoke:
@@ -203,7 +205,7 @@ x-ibm-configuration:
           target-url: $(target-url)$(request.path)?$(request.query-string)
           persistent-connection: true
       - wallarm_post:
-          version: 1.0.1
+          version: <POLICY_VERSION>
           title: wallarm_post
           wallarmNodeAddress: <WALLARM_NODE_URL>
   activity-log:

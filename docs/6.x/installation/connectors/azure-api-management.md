@@ -114,7 +114,9 @@ Each mode requires 2 fragments: one for requests (inbound) and one for responses
 
 The steps below use the Azure Portal UI, but you can also deploy policy fragments with Terraform or ARM templates.
 
-1. Contact sales@wallarm.com to get the policy fragments.
+1. Proceed to Wallarm Console → **Security Edge** → **Connectors** → **Download code bundle** and download a code bundle for your platform.
+
+    If running a self-hosted node, contact sales@wallarm.com to get the policy fragments.
 1. Extract the policy archive.
 1. Navigate to Azure Portal → **API Management** service → **APIs** → **Policy fragments** → **Create**.
 1. Create a request policy fragment using `wallarm-sync-request.xml` for synchronous mode or `wallarm-async-request.xml` for asynchronous mode.

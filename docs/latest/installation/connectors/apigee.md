@@ -84,7 +84,9 @@ You can deploy it either hosted by Wallarm or in your own infrastructure, depend
 
 ### 2. Obtain the connector code bundle
 
-Contact sales@wallarm.com to get the Apigee connector code bundle.
+Proceed to Wallarm Console → **Security Edge** → **Connectors** → **Download code bundle** and download a code bundle for your platform.
+
+If running a self-hosted node, contact sales@wallarm.com to get the code bundle.
 
 The bundle contains:
 
