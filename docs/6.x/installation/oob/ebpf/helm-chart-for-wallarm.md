@@ -54,6 +54,8 @@ config:
       # - 172.16.0.0/12
       # - 127.0.0.0/8
       # - fd00::/8
+  processing:
+    nodeGroup: "defaultEbpfConnectorGroup"
   aggregation:
     wstoreMemory: 2.0
   wcli:
@@ -67,11 +69,16 @@ processing:
   affinity: {}
   nodeSelector:
     kubernetes.io/os: linux
+agent:
+  tolerations: []
+  affinity: {}
+  nodeSelector:
+    kubernetes.io/os: linux
 ```
 
 ## config.api.token
 
-The Wallarm node token created in Wallarm Console in the [US](https://us1.my.wallarm.com/nodes) or [EU](https://my.wallarm.com/nodes) Cloud. It is required to access Wallarm API.
+An [API token](../../../user-guides/settings/api-tokens.md) with the `Node deployment/Deployment` usage type, created in Wallarm Console → **Settings** → **API tokens** in the [US](https://us1.my.wallarm.com/settings/api-tokens) or [EU](https://my.wallarm.com/settings/api-tokens) Cloud. It is required to access Wallarm API.
 
 ## config.api.host
 
@@ -114,52 +121,23 @@ config:
 
 ### config.connector.certificate
 
-Certificate provisioning mode for secure communication between the eBPF agent and the Native Node. Supports the following methods:
+TLS certificate for the Native Node listener that receives traffic from the eBPF agent.
 
-=== "certManager"
-    Use [`cert-manager`](https://cert-manager.io/) if installed in your cluster:
+Regardless of these settings, the chart uses [cert-manager](https://cert-manager.io/) to create a self-signed CA and certificates, and mounts them into the agent pods. Therefore, cert-manager must be installed in the cluster.
 
-    ```yaml
-    config:
-      connector:
-        certificate:
-          enabled: true
-          certManager:
-            enabled: true
-            issuerRef:
-              name: letsencrypt-prod
-              kind: ClusterIssuer
-    ```
+If you set `enabled: true`, the Native Node listener uses TLS with the certificate from a Kubernetes secret pre-provisioned in the release namespace (mandatory fields: `tls.crt` and `tls.key`). Specify the secret in `existingSecret`:
 
-=== "existingSecret"
-    Use an existing Kubernetes secret pre-provisioned in the app namespace (mandatory fields: `tls.crt` and `tls.key`):
+```yaml
+config:
+  connector:
+    certificate:
+      enabled: true
+      existingSecret:
+        enabled: true
+        name: my-secret-name
+```
 
-    ```yaml
-    config:
-      connector:
-        certificate:
-          enabled: true
-          existingSecret:
-            enabled: true
-            name: my-secret-name
-    ```
-
-=== "customSecret"
-    Define a certificate directly in `values.yaml` as base64-encoded values:
-
-    ```yaml
-    config:
-      connector:
-        certificate:
-          enabled: true
-          customSecret:
-            enabled: true
-            ca: LS0...
-            crt: LS0...
-            key: LS0...
-    ```
-
-By default, certificate provisioning is disabled.
+By default, `enabled` is `false`. The chart does not use the `certManager` (including `issuerRef`) and `customSecret` options.
 
 ### config.connector.route_config
 
@@ -320,6 +298,10 @@ helm upgrade <RELEASE_NAME> <CHART> --set 'config.agent.loadBalancerTrustedCIDRs
 helm upgrade <RELEASE_NAME> <CHART> --set 'config.agent.loadBalancerTrustedCIDRs[0]=10.10.0.0/24,config.agent.loadBalancerTrustedCIDRs[1]=192.168.0.0/16'
 ```
 
+## config.processing.nodeGroup
+
+The name of the node group to add the deployed nodes to. The group is shown in the Wallarm Console **Nodes** section. It applies only when [`config.api.token`](#configapitoken) is an API token. By default, `defaultEbpfConnectorGroup`.
+
 ## config.aggregation.wstoreMemory
 
 The allocated memory size in GB for wstore in-memory storage. By default, `2.0`. Detailed recommendations are provided in the [resource allocation guide](../../../admin-en/configuration-guides/allocate-resources-for-node.md).
@@ -359,6 +341,21 @@ agent:
 ## processing.affinity and processing.nodeSelector
 
 Controls the Kubernetes nodes on which the Wallarm eBPF processing pods are scheduled. By default, they are deployed on Linux nodes.
+
+## agent.nodeSelector, agent.tolerations, and agent.affinity
+
+Control the Kubernetes nodes on which the eBPF agent DaemonSet pods are scheduled. By default, `agent.nodeSelector` is `kubernetes.io/os: linux` and `agent.tolerations` is empty, so the agent does not run on tainted nodes.
+
+The agent image is built for x86_64 (`amd64`) only. In clusters that also have nodes with other architectures, add the architecture to the node selector:
+
+```yaml
+agent:
+  nodeSelector:
+    kubernetes.io/os: linux
+    kubernetes.io/arch: amd64
+```
+
+To run the agent on tainted nodes that host the applications you want to monitor, add matching [tolerations](https://kubernetes.io/docs/concepts/scheduling-eviction/taint-and-toleration/) in `agent.tolerations`.
 
 ## Applying changes
 

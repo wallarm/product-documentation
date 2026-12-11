@@ -17,8 +17,8 @@ This solution operates in out-of-band (OOB) mode, capturing mirrored TCP traffic
 It functions as a mirror target, seamlessly switching between multiple traffic sources. The supported encapsulation formats are:
 
 * **[VLAN](https://www.ieee802.org/1/pages/802.1Q-2022.html)** (802.1Q) — captured via network interface with a BPF filter
-* **[VXLAN](https://datatracker.ietf.org/doc/html/rfc7348)** — received via a dedicated UDP listener
-* **[GENEVE](https://datatracker.ietf.org/doc/html/rfc8926)** — received via a dedicated UDP listener, including nested VXLAN for [AWS VPC Traffic Mirroring](https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html)
+* **[VXLAN](https://datatracker.ietf.org/doc/html/rfc7348)** — received via a dedicated UDP listener, including [AWS VPC Traffic Mirroring](https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html) to a network interface or Network Load Balancer target
+* **[GENEVE](https://datatracker.ietf.org/doc/html/rfc8926)** — received via a dedicated UDP listener, including nested VXLAN for AWS VPC Traffic Mirroring through a Gateway Load Balancer endpoint
 
 Other encapsulation protocols (GRE, ERSPAN, SPAN, STT) are not supported.
 
@@ -41,6 +41,12 @@ Additionally, the solution enables response mirror parsing, providing Wallarm fe
         --8<-- "../include/wallarm-cloud-ips.md"
 * Traffic and response mirroring must be configured with both source and target set up, and the prepared instance chosen as a mirror target.
 * The mirrored traffic must use one of the supported encapsulation formats: raw/VLAN, VXLAN, or GENEVE.
+* For VXLAN or GENEVE, the machine must accept inbound UDP traffic from the mirror sources on the listener port: `4789` for VXLAN, `6081` for GENEVE by default. For example, allow it in the [security group of the mirror target](https://docs.aws.amazon.com/vpc/latest/mirroring/traffic-mirroring-targets.html#traffic-mirroring-vxlan-encapsulation).
+* If you use [AWS VPC Traffic Mirroring](https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html):
+
+    * The traffic mirror filter must have an outbound rule that matches the responses, for example, by the source port of your application. Without outbound rules, [AWS does not mirror outbound traffic](https://docs.aws.amazon.com/vpc/latest/mirroring/traffic-mirroring-filters.html), so responses are not mirrored.
+    * A network interface target accepts traffic from a [limited number of sources](https://docs.aws.amazon.com/vpc/latest/mirroring/traffic-mirroring-quotas.html#traffic-mirroring-quotas-sources) (10 for most instance types). For more sources, use a Network Load Balancer target.
+    * If the target is an instance, AWS truncates mirrored packets that exceed the MTU of the target. To avoid this, follow the [AWS MTU recommendations](https://docs.aws.amazon.com/vpc/latest/mirroring/traffic-mirroring-network-limitations.html#traffic-mirroring-mtu).
 
 ## Step 1: Prepare Wallarm token
 
@@ -98,8 +104,8 @@ The node supports several traffic source types depending on how mirrored traffic
 | Source | Use when | Config section |
 |--------|----------|----------------|
 | [Network interface](#network-interface-raw-or-vlan) | Traffic is mirrored at L2 level (raw or VLAN-tagged). | `tcp_stream.from_interface` |
-| [VXLAN listener](#vxlan) | Traffic is encapsulated in VXLAN. | `tcp_stream.from_vxlan` |
-| [GENEVE listener](#geneve) | Traffic is encapsulated in GENEVE, including AWS VPC Traffic Mirroring | `tcp_stream.from_geneve` |
+| [VXLAN listener](#vxlan) | Traffic is encapsulated in VXLAN, including AWS VPC Traffic Mirroring to a network interface or Network Load Balancer target. | `tcp_stream.from_vxlan` |
+| [GENEVE listener](#geneve) | Traffic is encapsulated in GENEVE, including AWS VPC Traffic Mirroring through a Gateway Load Balancer endpoint. | `tcp_stream.from_geneve` |
 
 #### Network interface (raw or VLAN)
 
@@ -146,6 +152,8 @@ This source does **not** perform tunnel decapsulation — for VXLAN or GENEVE tr
 
 Use `tcp_stream.from_vxlan` when mirrored traffic is encapsulated in [VXLAN](https://datatracker.ietf.org/doc/html/rfc7348). The node opens a UDP socket on the configured port, decapsulates VXLAN headers, and feeds the inner Ethernet frames into the processing pipeline.
 
+[AWS VPC Traffic Mirroring](https://docs.aws.amazon.com/vpc/latest/mirroring/traffic-mirroring-packet-formats.html) sends VXLAN to UDP port 4789 when the mirror target is a network interface or a Network Load Balancer. AWS assigns a random VXLAN ID (VNI) to each traffic mirror session unless you set one, so if you use `vni_filter`, set the same VNI in the session.
+
 Available [starting from version 0.24.0](../../../updating-migrating/native-node/node-artifact-versions.md).
 
 ```yaml
@@ -168,7 +176,7 @@ tcp_stream:
 
 Use `tcp_stream.from_geneve` when mirrored traffic is encapsulated in [GENEVE](https://datatracker.ietf.org/doc/html/rfc8926). The node opens a UDP socket on the configured port, decapsulates GENEVE headers, and feeds the inner Ethernet frames into the processing pipeline.
 
-[AWS VPC Traffic Mirroring](https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html), which wraps VXLAN inside GENEVE, is supported automatically — no additional configuration is required.
+When [AWS VPC Traffic Mirroring](https://docs.aws.amazon.com/vpc/latest/mirroring/traffic-mirroring-packet-formats.html) delivers traffic through a Gateway Load Balancer endpoint, the VXLAN packets arrive inside GENEVE. This nested VXLAN is supported automatically — no additional configuration is required. For network interface and Network Load Balancer targets, AWS sends plain VXLAN: use the [VXLAN listener](#vxlan).
 
 Available [starting from version 0.24.0](../../../updating-migrating/native-node/node-artifact-versions.md).
 
@@ -186,10 +194,10 @@ Available [starting from version 0.24.0](../../../updating-migrating/native-node
         vni_filter:
           - 100
         # Optional: BPF filter applied to the inner (decapsulated) packets
-        filter: "tcp port 443"
+        filter: "tcp port 80"
     ```
-=== "AWS VPC Traffic Mirroring (GENEVE + nested VXLAN)"
-    AWS VPC Traffic Mirroring wraps VXLAN inside GENEVE. Nested VXLAN decapsulation is handled automatically:
+=== "AWS VPC Traffic Mirroring through Gateway Load Balancer (GENEVE + nested VXLAN)"
+    Through a Gateway Load Balancer endpoint, AWS VPC Traffic Mirroring traffic arrives as VXLAN inside GENEVE. Nested VXLAN decapsulation is handled automatically. If you use `inner_vni_filter`, set the same VXLAN ID (VNI) in the traffic mirror session, as AWS assigns a random one otherwise:
 
     ```yaml
     version: 4
@@ -207,7 +215,7 @@ Available [starting from version 0.24.0](../../../updating-migrating/native-node
         inner_vni_filter:
           - 200
         # Optional: BPF filter applied to the inner (decapsulated) packets
-        filter: "tcp port 443"
+        filter: "tcp port 80"
     ```
 
 ### Identifying the original client IP and host headers
