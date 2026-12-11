@@ -85,8 +85,6 @@ Security Edge keeps data in these places:
 * **Wallarm operations monitoring, in the United States.** A log entry for each request: client IP address, full URL with query parameters, `User-Agent` and `Referer` headers, and response code. Request bodies, cookies, and `Authorization` headers are not logged. Entries are deleted after 14 days.
 * **Wallarm management systems, in the United States.** TLS certificates and private keys for your domains, [mTLS](../installation/security-edge/inline/mtls.md) client keys if you use them, and your Security Edge settings. They are deleted when you remove the deployment.
 
-To keep traffic inspection in Europe, sign up for the EU Cloud and [select](../installation/security-edge/inline/deployment.md#1-provider-and-region) European regions only. The EU Cloud also offers UAE North, which is outside Europe.
-
 In addition to the Wallarm Cloud providers, Security Edge runs Edge Nodes on Amazon Web Services and Microsoft Azure, in the regions you select. Its operations monitoring and management systems run on Amazon Web Services in the United States.
 
 Masking rules work with Security Edge too. Because the traffic is already outside your infrastructure, they hide values from Wallarm Console users rather than keep them in your network.
