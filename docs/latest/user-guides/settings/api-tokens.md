@@ -44,7 +44,7 @@ For each token, you can set permissions that do not exceed the scope of permissi
 You can assign token permissions based on predefined user roles or customize them:
 
 * Administrator, Analyst, API Developer, Read Only and the equivalent Global roles - a token assigned one of these roles will inherit the permissions detailed in our [user role system](users.md#user-roles).
-* Deploy - API tokens with this role are used to [deploy Wallarm nodes](../../installation/supported-deployment-options.md).
+* Deploy - API tokens with this role are used to [deploy Wallarm nodes](../../installation/supported-deployment-options.md). This role is set automatically, and is the only role available, when the token usage is **Node deployment**.
 * Custom permissions - switches to the manual permission selection.
 
 If the permissions of a personal token owner are reduced, the permissions of their tokens will be adjusted correspondingly.
