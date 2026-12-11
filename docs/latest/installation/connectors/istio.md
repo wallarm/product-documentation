@@ -31,7 +31,7 @@ This connector is the optimal choice when you need protection for workloads mana
 
 ## Limitations
 
-* A **trusted** SSL/TLS certificate is required for the Wallarm Node domain. Self-signed certificates are not supported.
+* Envoy must trust the SSL/TLS certificate of the Wallarm Node. Use a certificate issued by a public CA, or a private or self-signed certificate whose CA certificate you set in the `trusted_ca` parameter of the Wallarm cluster.
 * [Custom blocking page and blocking code][custom-blocking-page] configurations are not yet supported.
     
     All [blocked](../../admin-en/configure-wallarm-mode.md) malicious traffic is returned with status code `403` and the default block page.
@@ -44,7 +44,7 @@ This connector is the optimal choice when you need protection for workloads mana
 Before deploying the connector, make sure that:
 
 * You have a Kubernetes cluster with Istio installed
-* Envoy v1.30.0+ is used
+* Envoy v1.30.0+ is used, or Envoy v1.31.0+ (Istio 1.23+) for asynchronous (out‑of‑band) analysis: Envoy [supports `observability_mode`](https://www.envoyproxy.io/docs/envoy/latest/version_history/v1.31/v1.31.0) starting from v1.31.0
 * Applications are deployed and reachable through an Istio Gateway and VirtualService
 * Access to the **Administrator** account in Wallarm Console for the [US Cloud](https://us1.my.wallarm.com/) or [EU Cloud](https://my.wallarm.com/)
 * A Wallarm Native Node v0.13.0+ is used
@@ -80,13 +80,16 @@ If you already have a gateway `EnvoyFilter`, merge the `HTTP_FILTER` and `CLUSTE
 #### If your Wallarm Node is publicly reachable
 
 === "Synchronous (inline) analysis"
-    ```yaml hl_lines="25-26 28 45-46 55"
+    ```yaml hl_lines="9 28-29 31 48-49 58"
     apiVersion: networking.istio.io/v1alpha3
     kind: EnvoyFilter
     metadata:
       name: wallarm-filter
       namespace: istio-system
     spec:
+      workloadSelector:
+        labels:
+          istio: ingressgateway
       configPatches:
         - applyTo: HTTP_FILTER
           match:
@@ -140,13 +143,16 @@ If you already have a gateway `EnvoyFilter`, merge the `HTTP_FILTER` and `CLUSTE
                         filename: /etc/ssl/certs/ca-certificates.crt
     ```
 === "Asynchronous (out-of-band) analysis"
-    ```yaml hl_lines="25-26 28-29 45-46 56"
+    ```yaml hl_lines="9 28-29 31-32 49-50 59"
     apiVersion: networking.istio.io/v1alpha3
     kind: EnvoyFilter
     metadata:
       name: wallarm-filter
       namespace: istio-system
     spec:
+      workloadSelector:
+        labels:
+          istio: ingressgateway
       configPatches:
         - applyTo: HTTP_FILTER
           match:
@@ -201,6 +207,9 @@ If you already have a gateway `EnvoyFilter`, merge the `HTTP_FILTER` and `CLUSTE
                         filename: /etc/ssl/certs/ca-certificates.crt
     ```
 
+* `workloadSelector` — limits the filter to the ingress gateway pods. Without it, an `EnvoyFilter` in the Istio root namespace (`istio-system` by default) [applies](https://istio.io/latest/docs/reference/config/networking/envoy-filter/) to every gateway in the mesh, egress and east-west gateways included.
+
+    Set the labels of your ingress gateway pods, for example `istio: ingressgateway` for a gateway installed with `istioctl`, or `istio: ingress` for the `istio-ingress` gateway from the [Istio Helm installation guide](https://istio.io/latest/docs/setup/install/helm/). To view the labels, run `kubectl get pods -n <GATEWAY_NAMESPACE> --show-labels`.
 * `request_body_mode: STREAMED` and `response_body_mode: STREAMED` — may cause Envoy to use chunked transfer encoding for the backend. Ensure that your backend supports chunked decoding; otherwise, requests may fail.
     
     Use `BUFFERED` or `BUFFERED_PARTIAL`, or ensure backend compatibility with chunked encoding if needed.
@@ -209,7 +218,7 @@ If you already have a gateway `EnvoyFilter`, merge the `HTTP_FILTER` and `CLUSTE
     * `true`: fail-open (traffic continues without analysis)
     * `false`: fail-closed (traffic rejected with `500`)
 * `<WALLARM_NODE_FQDN>` — your Wallarm Node FQDN, without protocol or trailing slash.
-* `port_value: 5080` — change if the Wallarm Node listens on another port.
+* `port_value: 5080` — change if the Wallarm Node listens on another port. A Node deployed with the [Helm chart][helm-chart-native-node] listens on port `5000` by default ([`processing.service.port`](../native-node/helm-chart-conf.md#processingserviceport)).
 * The `connect_timeout` parameter defines how long Envoy waits to establish a connection with the Wallarm Node before considering it failed.
     
     The example value of `30s` works for most environments. However, under heavy load or network congestion, a long timeout may delay fail-open behavior and cause traffic to stall. In such cases, consider reducing the timeout — for example, to `10s` (the Istio default for TCP connections).
@@ -223,7 +232,7 @@ kubectl apply -f <ENVOYFILTER_FILE_NAME>.yaml
 #### If your Wallarm Node is internal (`ClusterIP`)
 
 === "Synchronous (inline) analysis"
-    ```yaml hl_lines="30 35-36 56-57 66"
+    ```yaml hl_lines="11 26 31-32 52-53 62"
     apiVersion: v1
     items:
     - apiVersion: networking.istio.io/v1alpha3
@@ -232,6 +241,9 @@ kubectl apply -f <ENVOYFILTER_FILE_NAME>.yaml
         name: wallarm-filter
         namespace: istio-system
       spec:
+        workloadSelector:
+          labels:
+            istio: ingressgateway
         configPatches:
         - applyTo: HTTP_FILTER
           match:
@@ -273,7 +285,7 @@ kubectl apply -f <ENVOYFILTER_FILE_NAME>.yaml
                       address:
                         socket_address:
                           address: <HOST.DOMAIN.COM>
-                          port_value: 5080
+                          port_value: 5000
               name: wallarm_cluster
               transport_socket:
                 name: envoy.transport_sockets.tls
@@ -288,7 +300,7 @@ kubectl apply -f <ENVOYFILTER_FILE_NAME>.yaml
               type: STRICT_DNS
     ```
 === "Asynchronous (out-of-band) analysis"
-    ```yaml hl_lines="24 30 36-37 57-58 67"
+    ```yaml hl_lines="11 26-27 32-33 53-54 63"
     apiVersion: v1
     items:
     - apiVersion: networking.istio.io/v1alpha3
@@ -297,6 +309,9 @@ kubectl apply -f <ENVOYFILTER_FILE_NAME>.yaml
         name: wallarm-filter
         namespace: istio-system
       spec:
+        workloadSelector:
+          labels:
+            istio: ingressgateway
         configPatches:
         - applyTo: HTTP_FILTER
           match:
@@ -339,7 +354,7 @@ kubectl apply -f <ENVOYFILTER_FILE_NAME>.yaml
                       address:
                         socket_address:
                           address: <HOST.DOMAIN.COM>
-                          port_value: 5080
+                          port_value: 5000
               name: wallarm_cluster
               transport_socket:
                 name: envoy.transport_sockets.tls
@@ -354,6 +369,9 @@ kubectl apply -f <ENVOYFILTER_FILE_NAME>.yaml
               type: STRICT_DNS
     ```
 
+* `workloadSelector` — limits the filter to the ingress gateway pods. Without it, an `EnvoyFilter` in the Istio root namespace (`istio-system` by default) [applies](https://istio.io/latest/docs/reference/config/networking/envoy-filter/) to every gateway in the mesh, egress and east-west gateways included.
+
+    Set the labels of your ingress gateway pods, for example `istio: ingressgateway` for a gateway installed with `istioctl`, or `istio: ingress` for the `istio-ingress` gateway from the [Istio Helm installation guide](https://istio.io/latest/docs/setup/install/helm/). To view the labels, run `kubectl get pods -n <GATEWAY_NAMESPACE> --show-labels`.
 * `failure_mode_allow` — defines the behavior if the Wallarm Node is unreachable:
 
     * `true`: fail-open (traffic continues without analysis)
@@ -364,7 +382,12 @@ kubectl apply -f <ENVOYFILTER_FILE_NAME>.yaml
 * `<HOST.DOMAIN.COM>` — the fully qualified domain name (FQDN) of your Wallarm Node, without protocol or trailing slash.
     
     This must be the same domain for which the SSL/TLS certificate was issued and which resolves internally to the Node’s service (e.g., through a CoreDNS rewrite).
-* `port_value: 5080` — change if the Wallarm Node listens on another port.
+
+    If the Helm chart issues the Node certificate (the `certManager` or `certgen` option), the certificate covers only the in-cluster names of the Node service, such as `native-processing.<NAMESPACE>.svc`. In this case, use this name as `<HOST.DOMAIN.COM>`. It needs no DNS rewrite.
+* `port_value: 5000` — the default port of the Node service that the [Helm chart][helm-chart-native-node] creates ([`processing.service.port`](../native-node/helm-chart-conf.md#processingserviceport)). Change it if you set another port.
+* `trusted_ca` — the CA certificates that Envoy uses to verify the Node certificate. `/etc/ssl/certs/ca-certificates.crt` contains public CAs only.
+
+    If a private CA signs the Node certificate, for example the CA that the Helm chart creates, mount the CA certificate into the gateway pods and set `filename` to its path. For a gateway installed with Helm, use the `volumes` and `volumeMounts` values of the Istio gateway chart. For gateway installation options, see the Istio documentation on [installing gateways](https://istio.io/latest/docs/setup/additional-setup/gateway/).
 * The `connect_timeout` parameter defines how long Envoy waits to establish a connection with the Wallarm Node before considering it failed.
     
     The example value of `30s` works for most environments. However, under heavy load or network congestion, a long timeout may delay fail-open behavior and cause traffic to stall. In such cases, consider reducing the timeout — for example, to `10s` (the Istio default for TCP connections).
@@ -822,12 +845,14 @@ To upgrade the filter:
 
     ```
     kubectl apply -f <UPDATED_ENVOYFILTER_FILE_NAME>.yaml
-    kubectl rollout restart deploy/istio-ingressgateway -n istio-system
+    kubectl rollout restart deploy/<GATEWAY_DEPLOYMENT> -n <GATEWAY_NAMESPACE>
     ```
+
+    `<GATEWAY_DEPLOYMENT>` and `<GATEWAY_NAMESPACE>` are the Deployment and namespace of your ingress gateway, for example `istio-ingressgateway` in `istio-system` for a gateway installed with `istioctl`, or `istio-ingress` in `istio-ingress` for a gateway installed with the [Istio Helm installation guide](https://istio.io/latest/docs/setup/install/helm/).
 1. Verify the new configuration:
 
     ```
-    istioctl proxy-config listeners -n istio-system <INGRESS_POD> -o json | grep wallarm.ext_proc
+    istioctl proxy-config listeners -n <GATEWAY_NAMESPACE> <INGRESS_POD> -o json | grep wallarm.ext_proc
     ```
 
     If the command prints nothing, the Wallarm filter is not applied to this gateway.
