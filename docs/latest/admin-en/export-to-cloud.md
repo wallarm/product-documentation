@@ -17,12 +17,10 @@ This is what data is sent from Wallarm node to Cloud and how you can control it:
 | Where to | What for | What data | How to control |
 | ----- | ----- | ----- | ----- |
 | **Statistics and metadata** | To see your traffic - normal and malicious.| Number of requests, their sources and targets. No sensitive data ever. | <ul><li>Limit IP addresses allowed to request statistics</li></ul>[Details...](#statistics-and-metadata) |
-| **Attacks, Incidents** | To analyze a security event and apply measures. | Full HTTP data of malicious request. | <ul><li>Mask sensitive data</li><li>Limit data export rules</li><li>Limited data export exceptions<sup>f</sup></li><li>Sensitive data types<sup>f</sup></li></ul>[Details...](#attacks-incidents) |
+| **Attacks, Incidents** | To analyze a security event and apply measures. | Full HTTP data of malicious request. | <ul><li>Mask sensitive data</li><li>Limit data export rules</li><li>Limited data export exceptions</li><li>Sensitive data types</li></ul>[Details...](#attacks-incidents) |
 | **API Sessions** | To see full sequence of connected actions (session). | Request metadata + what you chose (context parameters). | <ul><li>Session context parameters (with hashing)</li></ul>[Details...](#api-sessions) |
 | **API Discovery** | To see your actual and complete API inventory. | Endpoint, parameter names and statistics on them. | No need, it is safe. <br> [Details...](#api-discovery) |
 | **Security Issues** | To see security flaws in your infrastructure. | Host name and endpoint address (URL) and parameter name with vulnerability. | No need, it is safe. <br> [Details...](#security-issues) |
-
-<small><sup>f</sup> This feature is currently under construction, arriving soon.</small>
 
 ## Statistics and metadata
 
@@ -55,7 +53,7 @@ To control:
     !!! info "Behavior change in NGINX Node 6.12.4"
         Starting from NGINX Node 6.12.4, an applied **Limit data export** rule preserves the request structure (parameter names and nesting) and masks only the values. In earlier versions, the rule switched the matched traffic to metadata only — the node sent just the request method, URI, IP address, HTTP status code, request time, and the `Host` header, while the body, query parameters, and other headers were excluded from both requests and responses.
 * **Limited data export exceptions**: if you forbade export to the Cloud with one or more **Limit data export** rules (for all traffic or for specific endpoints), add parameters-exceptions here - they will be exported in spite of restrictions.
-* **Sensitive data types**: Wallarm's API Discovery can by default detect different types of sensitive data transferred by endpoints/parameters. You can modify the default rules, add your own, and **enable automatic masking** (not available yet) for found sensitive data.
+* **Sensitive data types**: Wallarm's API Discovery can by default detect different types of sensitive data transferred by endpoints/parameters. You can modify the default rules and add your own. To mask detected sensitive data, create the [**Mask sensitive data**](../user-guides/rules/sensitive-data-rule.md) rule that API Discovery suggests, prefilled, for each parameter where it is found - see [Masking detected sensitive data](../api-discovery/sensitive-data.md#masking-detected-sensitive-data).
 * **Combining methods**: for **Attacks** and **Incidents**, Wallarm never transmits parameter values except the ones of malicious requests. Even this can be disabled by **Limit data export** rules for all traffic or specific endpoints. If these restrictions make needed data unavailable, explicitly specify **limited data export exceptions** - parameters that you allow to export in spite of restrictions. This gives you necessary data and you stay in control: even if new sensitive parameters appear with time, they will never be exported until you allow that.
 
     Examples:
