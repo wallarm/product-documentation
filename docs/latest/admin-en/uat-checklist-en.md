@@ -64,6 +64,12 @@ To check:
       curl http://127.0.0.8/wallarm-status
       ```
 
+      If the node runs in the NGINX-based Docker container, run the request inside the container, for example, with `wget`:
+
+      ```
+      docker exec <CONTAINER_NAME> wget -qO- http://127.0.0.8/wallarm-status
+      ```
+
 1. Check the output. It should be like:
 
       ```json
@@ -170,7 +176,10 @@ To check:
 To check:
 
 1. On the machine where the node is installed, go to `/opt/wallarm/var/log/wallarm`.
-1. Check data in `wcli-out.log`: logs of most Wallarm services, including brute force detection, attack export to the Cloud, and the status of node synchronization with the Cloud, etc.
+1. Check data in the following logs:
+
+      * `wcli-out.log`: logs of most Wallarm services, including brute force detection, attack export to the Cloud, etc.
+      * `wd.log`: logs of the node registration and synchronization with the Cloud. In NGINX Node 6.x, there is no `wd.log`, and this data is in `wcli-out.log`.
 
 See details on other logs and log configuration [here](../admin-en/configure-logging.md).
 

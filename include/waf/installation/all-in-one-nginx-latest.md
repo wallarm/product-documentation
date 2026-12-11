@@ -1,8 +1,8 @@
-Install the latest NGINX version of:
+Install an NGINX version that the all-in-one installer supports. The latest NGINX release may not be supported yet: before you install NGINX, check the versions supported by the installer version in [NGINX version compatibility](../nginx-compatibility.md).
 
-* **NGINX `stable`** (the latest supported version is v1.30.4) - see how to install it in the NGINX [documentation](https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-open-source/).
-* **NGINX Mainline** (the latest supported version is v1.31.4) - see how to install it in the NGINX [documentation](https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-open-source/).
-* **NGINX Plus** (the latest supported version is NGINX Plus R37) - see how to install it in the NGINX [documentation](https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-plus/).
+* **NGINX `stable`** - see how to install it in the NGINX [documentation](https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-open-source/).
+* **NGINX Mainline** - see how to install it in the NGINX [documentation](https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-open-source/).
+* **NGINX Plus** - see how to install it in the NGINX [documentation](https://docs.nginx.com/nginx/admin-guide/installing-nginx/installing-nginx-plus/).
 * **Distribution-Provided NGINX** - to install, use the following commands:
 
     === "Debian"
@@ -30,3 +30,6 @@ Install the latest NGINX version of:
         sudo yum -y update 
         sudo yum install -y nginx
         ```
+
+    !!! warning "Distribution NGINX on Debian 12, Debian 13 and Ubuntu 25.10"
+        Each installer version accepts only the distribution NGINX builds from its list of known builds. On Debian 12, Debian 13 and Ubuntu 25.10, the latest NGINX security update may not be on this list yet. In this case, the installer stops with the `Could not find the Wallarm module compatible with your NGINX version` message.
