@@ -4,18 +4,7 @@ Wallarm protects your APIs by inspecting their traffic. This page explains what 
 
 You are the controller of the data in your traffic. Wallarm is a processor that handles it on your behalf under a Data Processing Agreement (DPA).
 
-## At a glance
-
-| Question | Short answer |
-| --- | --- |
-| Where is my traffic inspected? | Where the Wallarm Node runs. See [Wallarm Node in your infrastructure](#wallarm-node-in-your-infrastructure). |
-| What data reaches Wallarm? | Security data: attacks, statistics, and metadata of your APIs and sessions. The content of legitimate requests stays where the Node runs. |
-| How can I limit what reaches Wallarm? | Mask sensitive values or limit data export with rules. See [what the Node sends](#what-the-node-sends-and-how-you-control-it). |
-| Where is my data stored? | In the Wallarm Cloud you choose when you sign up: EU or US. |
-| Does Wallarm use AI models on my data? | Some features do, through Amazon Bedrock in Wallarm's own AWS account. See [AI models](#ai-models). |
-| Who can access my data? | Users you add to your Wallarm account, and a limited group of Wallarm staff. Actions of Wallarm Technical Support appear in your audit log. |
-| Is my data encrypted? | Yes, in transit and at rest. |
-| Which laws and standards apply? | GDPR, UK GDPR, and the Swiss Federal Act on Data Protection (FADP). Wallarm is audited annually under SOC 2 Type II. |
+For short answers to common questions, see the [FAQ](#faq).
 
 ## Wallarm Node in your infrastructure
 
@@ -115,7 +104,7 @@ Some Wallarm features use large language models (LLMs). They run on Amazon Bedro
 
 ## Regulations and compliance
 
-**GDPR, UK GDPR, and Swiss FADP.** Wallarm meets its obligations as a processor under these laws. They have no official certification, so the terms are set in the DPA that you sign with Wallarm. For transfers outside the European Economic Area, Switzerland, and the United Kingdom, the DPA relies on the Standard Contractual Clauses approved by the European Commission.
+**GDPR, UK GDPR, and Swiss FADP.** Wallarm meets its obligations as a processor under the EU General Data Protection Regulation (GDPR), the UK GDPR, and the Swiss Federal Act on Data Protection (FADP). They have no official certification, so the terms are set in the DPA that you sign with Wallarm. For transfers outside the European Economic Area, Switzerland, and the United Kingdom, the DPA relies on the Standard Contractual Clauses approved by the European Commission.
 
 **SOC 2 Type II.** An independent auditor checks Wallarm's security controls every year.
 
@@ -126,3 +115,43 @@ To request the DPA, the list of sub-processors, or the SOC 2 Type II report (und
 ## Retention and deletion
 
 Wallarm keeps data in the Wallarm Cloud for the periods set in the [data retention policy](data-retention-policy.md). For Security Edge, see [Security Edge](#security-edge).
+
+## FAQ
+
+Each answer below is short and links to the section of this page with the details.
+
+### Who is responsible for my data?
+
+You are the controller of the data in your traffic. Wallarm is a processor that handles it on your behalf under a Data Processing Agreement (DPA). For the split of duties, see [Shared Responsibility for Clients' Data](shared-responsibility.md).
+
+### Where is my traffic inspected?
+
+Your traffic is inspected where the Wallarm Node runs: in your environment if you host the Node yourself, or in Wallarm-run cloud regions that you select if you use Security Edge. See [Wallarm Node in your infrastructure](#wallarm-node-in-your-infrastructure) and [Security Edge](#security-edge).
+
+### What data reaches Wallarm?
+
+Security data reaches Wallarm: details of attacks, statistics, and metadata of your APIs and sessions. The content of legitimate requests stays where the Node runs. For the full list, see [what the Node sends](#what-the-node-sends-and-how-you-control-it).
+
+### How can I limit what reaches Wallarm?
+
+Use rules to mask the values of the request parts you choose, or to export only the structure of malicious requests. See [what the Node sends and how you control it](#what-the-node-sends-and-how-you-control-it) and [Control over Export to Cloud](../admin-en/export-to-cloud.md).
+
+### Where is my data stored?
+
+Your data is stored in the Wallarm Cloud you choose when you sign up: the EU Cloud or the US Cloud. See [where the Wallarm Cloud stores data](#where-the-wallarm-cloud-stores-data). With Security Edge, some data is also kept in the United States, as described in [Security Edge](#security-edge).
+
+### Does Wallarm use AI models on my data?
+
+Some features do. They run on Amazon Bedrock in Wallarm's own AWS account: in Sweden for the EU Cloud and in the United States for the US Cloud. See [AI models](#ai-models).
+
+### Who can access my data?
+
+Users you add to your Wallarm account and a limited group of Wallarm staff can access your data. Every action of Wallarm Technical Support in your account appears in your audit log. Wallarm staff have no access to Wallarm Nodes you run in your own environment. See [who can access your data](#who-can-access-your-data).
+
+### Is my data encrypted?
+
+Yes. Data is encrypted in transit with TLS and at rest with 256-bit keys.
+
+### Which laws and standards apply?
+
+The GDPR, the UK GDPR, and the Swiss FADP apply. Wallarm is audited every year under SOC 2 Type II. See [regulations and compliance](#regulations-and-compliance).
