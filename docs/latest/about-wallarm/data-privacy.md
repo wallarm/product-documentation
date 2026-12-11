@@ -36,11 +36,10 @@ The Node sends the following data to the Wallarm Cloud:
 * **API Discovery.** The metadata of your APIs: hosts and endpoint paths, names and data types of parameters, the response content type, and statistics. For MCP servers, the names and descriptions of their tools, prompts, resources, and arguments. Parameter values are not sent. See [details](../admin-en/export-to-cloud.md#api-discovery).
 * **Leaked password checks.** To check whether a password has leaked, the Node sends only the first characters of its hash. See [credential stuffing detection](credential-stuffing.md).
 
-Attack details are the data you are most likely to want to limit. Wallarm provides several masking tools for them:
+Attack details are the data you are most likely to want to limit. You can mask them with two rules:
 
 * **[Mask sensitive data](../user-guides/rules/sensitive-data-rule.md) rule.** Cuts the values of the request parts you choose, for an endpoint or an application. The values never leave your infrastructure.
 * **Limit data export rule.** Keeps the structure of malicious requests, such as parameter names, and masks all values. Apply it to all traffic to stop exporting parameter values completely.
-* **Masking by sensitive data type.** When API Discovery detects [sensitive data](../api-discovery/sensitive-data.md) in a parameter, it suggests a Mask sensitive data rule for that parameter.
 
 For all controls and examples, see [Control over Export to Cloud](../admin-en/export-to-cloud.md). Choosing and applying them is your part of the [shared responsibility for data](shared-responsibility.md).
 
