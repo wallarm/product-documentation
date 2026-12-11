@@ -200,7 +200,7 @@ The current version can be found in `wallarm-main`/`wallarm-sp` → `bundle.json
 
 <!-- ## Istio
 
-[How to upgrade](istio.md#upgrading-the-wallarm-lua-plugin)
+[How to upgrade](istio.md#upgrading-the-filter)
 
 ### 1.0.0 (2024-09-13)
 

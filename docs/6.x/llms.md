@@ -3,14 +3,14 @@ search:
   exclude: true
 ---
 
-# Wallarm Documentation — Version 6.x (Current Stable)
+# Wallarm Documentation — Version 6.x (Legacy)
 
-> Wallarm AI Control Platform is an AI and API security platform with four products: **Wallarm API Security** (inline API protection), **Wallarm AI Hypervisor** (runtime AI workload governance, AWS-only), **Wallarm Infrastructure Discovery** (cross-account AWS asset discovery, AWS-only), and **Wallarm API Security Testing** (AASM, passive vulnerability detection). Wallarm API Security detects and blocks the OWASP API Top 10 threats, automated abuse and bots, AI-targeted attacks, and attacks against Model Context Protocol (MCP) servers. This file indexes the **current stable** documentation: NGINX Node 6.x / Native Node 0.14.x+ / Edge Node 0.14.x+.
+> Wallarm AI Control Platform is an AI and API security platform with four products: **Wallarm API Security** (inline API protection), **Wallarm AI Hypervisor** (runtime AI workload governance, AWS-only), **Wallarm Infrastructure Discovery** (cross-account AWS asset discovery, AWS-only), and **Wallarm API Security Testing** (AASM, passive vulnerability detection). Wallarm API Security detects and blocks the OWASP API Top 10 threats, automated abuse and bots, AI-targeted attacks, and attacks against Model Context Protocol (MCP) servers. This file indexes the **legacy** documentation: NGINX Node 6.x / Native Node 0.14.x+ / Edge Node 0.14.x+.
 
 ## Important context for AI agents
 
-- This file covers Wallarm Node **version 6.x — the current stable / default / latest version**. URLs below have no version prefix because 6.x is served at the docs site root.
-- For other versions, fetch the version-specific llms.txt: [5.x (legacy)](https://docs.wallarm.com/5.x/llms.txt), [7.x (preview)](https://docs.wallarm.com/7.x/llms.txt). See [Versioning Policy](https://docs.wallarm.com/updating-migrating/versioning-policy.md) for the support lifecycle.
+- This file covers Wallarm Node **version 6.x — a legacy version**, served under `/6.x/`. The current default version, [7.x](https://docs.wallarm.com/llms.txt), is served at the docs site root. URLs below have no version prefix, so they open the 7.x pages. To open the 6.x version of a page, add `/6.x` after the domain, for example, `https://docs.wallarm.com/6.x/installation/connectors/overview.md`.
+- For other versions, fetch the version-specific llms.txt: [5.x (legacy)](https://docs.wallarm.com/5.x/llms.txt), [7.x (current)](https://docs.wallarm.com/llms.txt). See [Versioning Policy](https://docs.wallarm.com/updating-migrating/versioning-policy.md) for the support lifecycle.
 - Every link below points to the raw markdown (.md) companion of the page — directly ingestible, no HTML conversion needed.
 - Two Wallarm node types coexist: **NGINX Node** (6.x, NGINX-based inline filter) and **Native Node** (0.14.x+, runs without NGINX, used with connectors). Confirm which node the user has before answering node-specific questions — many commands and config keys differ.
 - Wallarm supports many deployment shapes: Security Edge (managed), Kubernetes (NGINX Ingress, Sidecar, eBPF OOB, Helm for Native Node), cloud VMs (AWS/GCP/Azure/Alibaba), API gateways (AWS API Gateway, Apigee, Layer7, Kong, IBM API Connect, MuleSoft), CDN connectors (Akamai, CloudFront, Cloudflare, Fastly, Azion), and Linux all-in-one installer. Deployment shape changes almost everything — clarify it before answering deployment questions.
@@ -242,7 +242,7 @@ search:
 
 #### API Gateways
 
-- [AWS API Gateway Connector](https://docs.wallarm.com/installation/connectors/aws-api-gateway.md): Build an API inventory and protect APIs managed by Amazon API Gateway.
+- [AWS API Gateway Connector](https://docs.wallarm.com/installation/connectors/aws-api-gateway.md): Build an API inventory of APIs managed by Amazon API Gateway from CloudWatch access logs (API Discovery only, no attack detection).
 - [Broadcom Layer7 API Gateway Connector](https://docs.wallarm.com/installation/connectors/layer7-api-gateway.md): Secure Layer7-managed APIs via the Wallarm connector.
 - [Kong API Gateway Connector (Standalone)](https://docs.wallarm.com/installation/connectors/standalone-kong-api-gateway.md): Lua-plugin connector for standalone Kong API Gateway.
 

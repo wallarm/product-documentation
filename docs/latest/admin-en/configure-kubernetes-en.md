@@ -143,11 +143,11 @@ The token can be one of these [types][node-token-types]:
 
     To generate a node token:
     
-    1. Go to Wallarm Console → **Nodes** in either the [US Cloud](https://us1.my.wallarm.com/nodes) or [EU Cloud](https://my.wallarm.com/nodes).
+    1. Go to Wallarm Console → **Configuration** → **Nodes** in either the [US Cloud](https://us1.my.wallarm.com/nodes) or [EU Cloud](https://my.wallarm.com/nodes).
     1. Create a node and name the node group.
     1. During node deployment, use the group's token for each node you want to include in that group.
 
-The parameter is ignored if [`config.wallarm.existingSecret.enabled: true`](#configwallarmapiexistingsecretenabled).
+The parameter is ignored if [`config.wallarm.api.existingSecret.enabled: true`](#configwallarmapiexistingsecretenabled).
 
 **Default value**: `not specified`
 

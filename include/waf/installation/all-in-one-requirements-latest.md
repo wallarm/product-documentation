@@ -2,8 +2,8 @@
 * Supported OS:
 
     * Debian 10 and 11 (up to NGINX Node 6.13.1 and 7.1.3), 12.x, 13.x
-    * Ubuntu LTS 18.04, 20.04, 22.04, 24.04
-    * Ubuntu non-LTS 24.10, 25.04, 25.10
+    * Ubuntu LTS 18.04, 20.04, 22.04, 24.04, 26.04
+    * Ubuntu non-LTS 24.10, 25.04, 25.10, 26.10
     * CentOS 7, 8 Stream, 9 Stream, 10 Stream
     * Alma/Rocky Linux 9
     * AlmaLinux 10
@@ -13,7 +13,7 @@
     * Oracle Linux 8.x
     * Oracle Linux 9.x
     * Oracle Linux 10.x
-    * Redox
+    * RED OS
     * SuSe Linux
     * Others (the list is constantly growing, contact the [Wallarm support team](mailto:support@wallarm.com) to check if your OS is in the list)
 
@@ -23,4 +23,4 @@
 
     --8<-- "../include/wallarm-cloud-ips.md"
 * Executing all commands as a superuser (e.g. `root`).
-* No system user named `wallarm` exists.
+* No system user named `wallarm` exists, or the existing `wallarm` user has the `/opt/wallarm` home directory, a non-login shell (for example, `nologin`), and the `wallarm` group as its primary group.

@@ -48,7 +48,7 @@ Before deploying the connector, make sure that the following requirements are me
 * Outbound access to:
 
     * `https://charts.wallarm.com` to download the Wallarm Helm chart
-    * `https://hub.docker.com/r/wallarm` to download the Docker images required for the deployment
+    * Docker Hub (`https://registry-1.docker.io`, `https://auth.docker.io` and `https://production.cloudfront.docker.com`, see the [Docker allowlist](https://docs.docker.com/desktop/setup/allow-list/)) to download the Docker images required for the deployment
     * `https://us1.api.wallarm.com` or `https://api.wallarm.com` for US/EU Wallarm Cloud
     * IP addresses and their corresponding hostnames (if any) listed below. This is needed for downloading updates to attack detection rules and [API specifications][api-spec-enforcement-docs], as well as retrieving precise IPs for your [allowlisted, denylisted, or graylisted][ip-list-docs] countries, regions, or data centers
 

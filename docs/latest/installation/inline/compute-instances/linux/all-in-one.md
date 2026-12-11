@@ -1,12 +1,12 @@
 # Deploying NGINX Node with All-in-One Installer
 
-An **all-in-one installer** is designed for installing Wallarm node as a dynamic module for NGINX in Linux-based environments for [inline traffic filtration][inline-docs]. This installer automatically identifies your operating system’s and NGINX versions, and installs all the necessary dependencies.
+An **all-in-one installer** is designed for installing Wallarm node as a dynamic module for NGINX in Linux-based environments for [inline traffic filtration][inline-docs]. NGINX must be installed before you run the installer: the installer identifies your operating system and NGINX version, and picks the Wallarm module that matches your NGINX build. All Wallarm components are bundled in the installer.
 
 The **all-in-one installer** provides a simple node installation process by automatically performing the following actions:
 
 1. Checking your OS and NGINX version.
-1. Adding Wallarm repositories for the detected OS and NGINX version.
-1. Installing Wallarm packages from these repositories.
+1. Selecting the Wallarm module that matches your NGINX build.
+1. Copying the bundled Wallarm components to `/opt/wallarm`.
 1. Connecting the installed Wallarm module to your NGINX.
 1. Connecting the filtering node to Wallarm Cloud using the provided token.
 
@@ -58,7 +58,7 @@ The dynamic Wallarm module with default settings is installed. The filtering nod
 
 Wallarm settings are defined using the [NGINX directives][waf-directives-instr] or the Wallarm Console UI. Directives should be set in the following files on the machine with the Wallarm node:
 
-* `/etc/nginx/sites-available/default` for the settings on the server and location levels
+* `/etc/nginx/sites-available/default` (Debian and Ubuntu distribution packages), `/etc/nginx/conf.d/default.conf` (NGINX packages from nginx.org) or `/etc/nginx/nginx.conf` (RHEL-based distribution packages) for the settings on the server and location levels
 * `/etc/nginx/nginx.conf` for the settings on the http level
 * `/etc/nginx/wallarm-status.conf` with Wallarm node monitoring settings. Detailed description is available within the [link][wallarm-status-instr]
 
@@ -86,10 +86,33 @@ If you need to delete the Wallarm node installation and start again, follow the 
 
     To upgrade an existing node (e.g., from 4.10 to 5.0), see the [upgrade instructions][upgrade-docs].
 
-1. Terminate Wallarm processes and remove configuration files:
+1. Remove the Wallarm settings from the NGINX configuration. Otherwise, NGINX does not start after the Wallarm files are deleted.
+
+    * In the main NGINX configuration file (usually `/etc/nginx/nginx.conf`), delete the lines that the installer added:
+
+        ```
+        load_module /opt/wallarm/modules/<MODULE_DIRECTORY>/ngx_http_wallarm_module.so;
+        include /etc/nginx/wallarm-status.conf;
+        wallarm_srv_include /etc/nginx/wallarm-apifw-loc.conf;
+        ```
+    * Delete the `wallarm_*` directives that you added to the NGINX configuration files, for example, `wallarm_mode`.
+1. Check the NGINX configuration and restart NGINX:
 
     ```
-    sudo systemctl stop wallarm
-    sudo rm -rf /opt/wallarm
+    sudo nginx -t
+    sudo systemctl restart nginx
     ```
+1. Stop the Wallarm service and delete the Wallarm files, including the file with the token, and the `wallarm` user and group:
+
+    ```
+    sudo systemctl disable --now wallarm
+    sudo rm -f /usr/lib/systemd/system/wallarm.service /etc/systemd/system/wallarm.service
+    sudo systemctl daemon-reload
+    sudo rm -rf /opt/wallarm /etc/wallarm-override
+    sudo rm -f /etc/nginx/wallarm-status.conf /etc/nginx/wallarm-apifw-loc.conf
+    sudo userdel wallarm
+    sudo groupdel wallarm
+    ```
+
+    If `userdel` has already deleted the `wallarm` group, `groupdel` reports that the group does not exist. You can ignore this message.
 1. Continue with the reinstallation process by following the setup instructions from the [2nd step](#step-2-prepare-wallarm-token).

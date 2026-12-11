@@ -52,7 +52,7 @@ The **all-in-one installer** provides a simple node installation process by auto
 
 ## Requirements
 
---8<-- "../include/waf/installation/all-in-one-requirements-latest.md"
+--8<-- "../include/waf/installation/all-in-one-requirements-6.x.md"
 
 ## Step 1: Install NGINX and dependencies
 
@@ -94,7 +94,7 @@ The dynamic Wallarm module with default settings is installed. The filtering nod
 
 Wallarm settings are defined using the [NGINX directives][waf-directives-instr] or the Wallarm Console UI. Directives should be set in the following files on the machine with the Wallarm node:
 
-* `/etc/nginx/sites-available/default` for the settings on the server and location levels
+* `/etc/nginx/sites-available/default` (Debian and Ubuntu distribution packages), `/etc/nginx/conf.d/default.conf` (NGINX packages from nginx.org) or `/etc/nginx/nginx.conf` (RHEL-based distribution packages) for the settings on the server and location levels
 * `/etc/nginx/nginx.conf` for the settings on the http level
 * `/etc/nginx/wallarm-status.conf` with Wallarm node monitoring settings. Detailed description is available within the [link][wallarm-status-instr]
 

@@ -1,6 +1,6 @@
 By default, the deployed Wallarm Node does not analyze incoming traffic.
 
-To enable traffic analysis and proxying of legitimate traffic, update the [NGINX configuration file](https://docs.nginx.com/nginx/admin-guide/basic-functionality/managing-configuration-files/), typically located at `/etc/nginx/sites-available/default`.
+To enable traffic analysis and proxying of legitimate traffic, update the [NGINX configuration file](https://docs.nginx.com/nginx/admin-guide/basic-functionality/managing-configuration-files/) with your `server` blocks. It is typically located at `/etc/nginx/sites-available/default` (Debian and Ubuntu distribution packages) or `/etc/nginx/conf.d/default.conf` (NGINX packages from nginx.org). In the RHEL-based distribution packages, the default `server` block is in `/etc/nginx/nginx.conf`.
     
 The following minimal configuration adjustments are necessary:
 
