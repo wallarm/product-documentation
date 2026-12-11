@@ -40,7 +40,6 @@ Attack details are the data you are most likely to want to limit. Wallarm provid
 
 * **[Mask sensitive data](../user-guides/rules/sensitive-data-rule.md) rule.** Cuts the values of the request parts you choose, for an endpoint or an application. The values never leave your infrastructure.
 * **Limit data export rule.** Keeps the structure of malicious requests, such as parameter names, and masks all values. Apply it to all traffic to stop exporting parameter values completely.
-* **Limited data export exceptions.** Parameters that you still allow to export under a Limit data export rule. New parameters stay masked until you add them.
 * **Masking by sensitive data type.** When API Discovery detects [sensitive data](../api-discovery/sensitive-data.md) in a parameter, it suggests a Mask sensitive data rule for that parameter.
 
 For all controls and examples, see [Control over Export to Cloud](../admin-en/export-to-cloud.md). Choosing and applying them is your part of the [shared responsibility for data](shared-responsibility.md).
