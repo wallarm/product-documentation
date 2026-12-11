@@ -68,12 +68,7 @@ Data is encrypted in transit with TLS and at rest with 256-bit keys.
 
 Only users you add to your Wallarm account can see your data in Wallarm Console. Each user has a [role](../user-guides/settings/users.md#user-roles) that limits what they can see and do. You can require [two-factor authentication](../user-guides/settings/users.md#managing-2fa) or connect [SAML single sign-on (SSO)](../admin-en/configuration-guides/sso/intro.md).
 
-Wallarm staff access your data only to run and support the service:
-
-* **Technical Support** can open your Wallarm account in support mode to help you. Every action they take appears in your [audit log](../user-guides/settings/audit-log.md#actors) with **Technical support** as the actor.
-* **Administrative access to production systems** is limited to the DevOps and Security teams and the engineer on call for incidents.
-
-Staff sign in with company Google accounts through single sign-on, and privileged sessions are logged. Access follows the principle of least privilege and is removed within 24 hours when a person leaves Wallarm or changes role.
+Wallarm staff access your data only to run and support the service. For example, **Technical Support** can open your Wallarm account in support mode to help you. Every action they take appears in your [audit log](../user-guides/settings/audit-log.md#actors) with **Technical support** as the actor.
 
 ## Security Edge
 
@@ -142,7 +137,7 @@ Some features do. They run on Amazon Bedrock in Wallarm's own AWS account: in Sw
 
 ### Who can access my data?
 
-Users you add to your Wallarm account and a limited group of Wallarm staff can access your data. Every action of Wallarm Technical Support in your account appears in your audit log. Wallarm staff have no access to Wallarm Nodes you run in your own environment. See [who can access your data](#who-can-access-your-data).
+Users you add to your Wallarm account can access your data, and so can Wallarm staff who run and support the service. Every action of Wallarm Technical Support in your account appears in your audit log. Wallarm staff have no access to Wallarm Nodes you run in your own environment. See [who can access your data](#who-can-access-your-data).
 
 ### Is my data encrypted?
 
