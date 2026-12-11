@@ -19,6 +19,10 @@ You are the controller of the data in your traffic. Wallarm is a processor that 
 
 ## Wallarm Node in your infrastructure
 
+The Wallarm Node inspects your traffic. It works in-line, between clients and your servers, or Out-of-Band (OOB), on a copy of your traffic. You can host it yourself, or Wallarm can host it for you with Security Edge.
+
+![Wallarm Node deployed in-line or Out-of-Band, in your environment or with Security Edge](../images/about-wallarm-waf/overview/data-privacy-node-deployment.png)
+
 When you host the Wallarm Node yourself, it inspects your traffic on your own servers. The content of legitimate requests and responses stays in your infrastructure. The Node sends only the data listed in [Wallarm Cloud](#wallarm-cloud), over an encrypted connection (HTTPS).
 
 !!! info "Check your subscription"
