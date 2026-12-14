@@ -502,6 +502,7 @@ nav:
       - Request Examples: api/request-examples.md
 
     - Attack Types: attacks-vulns-list.md
+    - Data Privacy: about-wallarm/data-privacy.md
     - Data Retention Policy: about-wallarm/data-retention-policy.md
     - Shared Responsibility Model: about-wallarm/shared-responsibility.md
     - Comparing Wallarm to Other Solutions: reference/comparing-wallarm-to-other-solutions.md
