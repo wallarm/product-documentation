@@ -4,8 +4,6 @@ Wallarm protects your APIs by inspecting their traffic. This page explains what 
 
 You are the controller of the data in your traffic. Wallarm is a processor that handles it on your behalf under a Data Processing Agreement (DPA). For data Wallarm collects for its own purposes, such as website visitors, job applicants, and customer and vendor contacts, Wallarm is the controller. See the [Privacy Policy](https://www.wallarm.com/privacy-policy).
 
-<!-- TODO: legal to confirm the Privacy Policy URL (also linked in the FAQ). -->
-
 For short answers to common questions, see the [FAQ](#faq).
 
 ## Wallarm Node in your infrastructure
