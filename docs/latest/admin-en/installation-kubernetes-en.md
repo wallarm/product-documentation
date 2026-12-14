@@ -19,7 +19,7 @@
 
 These instructions provide you with the steps to deploy the Wallarm NGINX-based Ingress controller to your K8s cluster. The solution is deployed from the Wallarm Helm chart.
 
-The solution is based on the [F5 NGINX Ingress Controller][new-ic] with integrated Wallarm services. It uses the NGINX Ingress Controller image version 5.5.4. The Wallarm controller image is built on NGINX stable 1.31.x and uses Alpine Linux 3.23 as the base image.
+The solution is based on the [F5 NGINX Ingress Controller][new-ic] with integrated Wallarm services. It uses the NGINX Ingress Controller image version 5.5.4. The Wallarm controller image is built on NGINX mainline 1.31.x and uses Alpine Linux 3.24 as the base image.
 
 !!! info "Migrating from Community-based solution"
     If you currently have the Wallarm NGINX Ingress Controller based on the Community NGINX Ingress Controller, refer to the [migration guide][migration-doc] for instructions on migrating to this F5-based solution.
@@ -81,7 +81,7 @@ Generate a [Node API token][node-token-types]:
 
 1. Create the `values.yaml` file with the [Wallarm configuration][IC-config-options]. Example of the file with the minimum configuration is below.
 
-    When using an API token, specify a node group name in the `nodeGroup` parameter. Your node will be assigned to this group, shown in the Wallarm Console's **Nodes** section. The default group name is `defaultIngressGroup`.
+    When using an API token, specify a node group name in the `nodeGroup` parameter. Your node will be assigned to this group, shown in Wallarm Console → **Configuration** → **Nodes**. The default group name is `defaultIngressGroup`.
 
     === "US Cloud"
         ```yaml
@@ -90,7 +90,7 @@ Generate a [Node API token][node-token-types]:
             enabled: true
             api:
               host: "us1.api.wallarm.com"
-              token: "<NODE_TOKEN>"
+              token: "<API_TOKEN>"
               # nodeGroup: defaultIngressGroup
         ```
     === "EU Cloud"
@@ -100,13 +100,21 @@ Generate a [Node API token][node-token-types]:
             enabled: true
             api:
               host: "api.wallarm.com" 
-              token: "<NODE_TOKEN>"
+              token: "<API_TOKEN>"
               # nodeGroup: defaultIngressGroup
         ```
     
-    `<NODE_TOKEN>` is the API token generated for Wallarm Node deployment.
+    `<API_TOKEN>` is the API token generated for Wallarm Node deployment.
    
-    You can also store the Wallarm node token in [Kubernetes secrets][IC-existingsecret] and pull it to the Helm chart.
+    You can also store the Wallarm API token in [Kubernetes secrets][IC-existingsecret] and pull it to the Helm chart.
+
+    The chart creates an IngressClass named `nginx` (the `controller.ingressClass.name` parameter). If your cluster already has an IngressClass with this name, for example, created by another Ingress controller, set a different name in `values.yaml`:
+
+    ```yaml
+    controller:
+      ingressClass:
+        name: <INGRESS_CLASS_NAME>
+    ```
 
     !!! info "Deployment from your own registries"    
         You can overwrite elements of the `values.yaml` file to install the Wallarm Ingress Controller from the images stored [in your own registries](#deployment-from-your-own-registries).
@@ -123,20 +131,27 @@ Generate a [Node API token][node-token-types]:
 
 ### Step 3: Enable traffic analysis for your Ingress
 
+The Wallarm Ingress Controller serves only the Ingress resources of its IngressClass. Assign your Ingress to this class and enable traffic analysis for it:
+
 ```bash
+kubectl patch ingress <YOUR_INGRESS_NAME> -n <YOUR_INGRESS_NAMESPACE> --type merge -p '{"spec":{"ingressClassName":"<INGRESS_CLASS_NAME>"}}'
 kubectl annotate ingress <YOUR_INGRESS_NAME> -n <YOUR_INGRESS_NAMESPACE> nginx.org/wallarm-mode=monitoring
 kubectl annotate ingress <YOUR_INGRESS_NAME> -n <YOUR_INGRESS_NAMESPACE> nginx.org/wallarm-application="<APPLICATION_ID>"
 ```
 * `<YOUR_INGRESS_NAME>` is the name of your Ingress
 * `<YOUR_INGRESS_NAMESPACE>` is the namespace of your Ingress
+* `<INGRESS_CLASS_NAME>` is the IngressClass of the Wallarm Ingress Controller: `nginx` by default, or the value of `controller.ingressClass.name`. If your Ingress has the deprecated `kubernetes.io/ingress.class` annotation, it takes precedence over `spec.ingressClassName`: remove it or set it to the same class
 * `<APPLICATION_ID>` is a positive number that is unique to each of [your applications or application groups][applications]. This will allow you to obtain separate statistics and to distinguish between attacks aimed at the corresponding applications
+
+!!! info "Ingress served by another controller"
+    After the class change, the Ingress is served only by the Wallarm Ingress Controller and is reachable through its Service. To move Ingress resources from a running Community Ingress NGINX controller without downtime, see the [migration guide][migration-doc].
 
 ### Step 4: Test the Wallarm Ingress Controller operation
 
 1. Verify that the Wallarm Ingress Controller pods are running:
 
     ```bash
-    kubectl get pods -n <NAMESPACE> -l app.kubernetes.io/name=wallarm-ingress
+    kubectl get pods -n <KUBERNETES_NAMESPACE> -l app.kubernetes.io/name=wallarm-ingress
     ```
 
     The Wallarm pod status should be **STATUS: Running** and **READY: N/N**:
@@ -146,13 +161,20 @@ kubectl annotate ingress <YOUR_INGRESS_NAME> -n <YOUR_INGRESS_NAMESPACE> nginx.o
     <RELEASE_NAME>-wallarm-ingress-controller-<POD_SUFFIX>                2/2     Running   0          8m7s
     <RELEASE_NAME>-wallarm-ingress-wallarm-postanalytics-<POD_SUFFIX>     1/1     Running   0          8m7s
     ```
-2. Send the test [Path Traversal][ptrav-attack] attack to the Ingress Controller Service:
+
+    If `<RELEASE_NAME>` already contains `wallarm-ingress`, the pod names start with `<RELEASE_NAME>` only, for example, `<RELEASE_NAME>-controller-<POD_SUFFIX>`.
+2. Send the test [Path Traversal][ptrav-attack] attack to the Ingress Controller Service, using a host and path that your Ingress routes:
 
     ```bash
-    curl http://<INGRESS_CONTROLLER_IP>/etc/passwd
+    curl -H "Host: <INGRESS_HOST>" http://<INGRESS_CONTROLLER_IP>/etc/passwd
     ```
 
-    If the filtering node is working in the `block` mode, the code `403 Forbidden` will be returned in the response to the request and the attack will be displayed in Wallarm Console → **Attacks**.
+    * `<INGRESS_HOST>` is a host from `spec.rules[].host` of your Ingress.
+    * `<INGRESS_CONTROLLER_IP>` is the external address of the Wallarm Ingress Controller Service.
+
+    If your Ingress has TLS configured, send the request over HTTPS so that the host is also passed in SNI: `curl --connect-to <INGRESS_HOST>:443:<INGRESS_CONTROLLER_IP>:443 https://<INGRESS_HOST>/etc/passwd`.
+
+    In the `monitoring` mode set in Step 3, the request is not blocked, and the attack is displayed in Wallarm Console → **Attacks**. If the filtering node is working in the `block` mode, the code `403 Forbidden` is returned in the response to the request.
 
     ![Attacks in the interface][attacks-in-ui-image]
 
@@ -321,7 +343,7 @@ The expected output is `wallarm-ingress-controller`.
 
 The Wallarm services in the controller pod expose Prometheus metrics — traffic and attack counters, Postanalytics (**wstore**), **wcli**, and process metrics — on a single aggregated endpoint served by the `wd` (Wallarm Daemon) service (`http://127.0.0.1:9445/metrics` by default).
 
-The metrics service is enabled by default; to scrape it with the Prometheus Operator, enable a `ServiceMonitor` through the `controller.wallarm.wd.metrics.*` [Helm values](configure-kubernetes-en.md#wallarm-wd-container-parameters).
+The metrics service is enabled by default; to scrape it with the Prometheus Operator, enable a `ServiceMonitor` through the `controller.wallarm.wd.metrics.*` [Helm values](configure-kubernetes-en.md#controllerwallarmwdmetricsenabled).
 
 For the list of available metrics and how to read them, see [Monitoring the NGINX Node Metrics and Health](nginx-node-metrics.md).
 

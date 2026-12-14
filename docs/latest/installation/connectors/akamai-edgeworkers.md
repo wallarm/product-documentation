@@ -78,7 +78,9 @@ You can deploy it either hosted by Wallarm or in your own infrastructure, depend
 
 To acquire and run the Wallarm code bundle on Akamai EdgeWorkers, follow these steps:
 
-1. Contact [support@wallarm.com](mailto:support@wallarm.com) to obtain the Wallarm code bundle.
+1. Proceed to Wallarm Console → **Security Edge** → **Connectors** → **Download code bundle** and download a code bundle for your platform.
+
+    If running a self-hosted node, contact [support@wallarm.com](mailto:support@wallarm.com) to obtain the Wallarm code bundle.
 1. Go to Akamai Control Center → **EdgeWorkers** → **Create EdgeWorker ID**, then import the code bundle `wallarm-main`.
 
     This is the main EdgeWorker that routes requests through the Wallarm node.
