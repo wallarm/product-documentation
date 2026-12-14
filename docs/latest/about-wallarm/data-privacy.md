@@ -1,8 +1,10 @@
 # Data Privacy in Wallarm
 
-Wallarm protects your APIs by inspecting their traffic. This page explains what happens to your data: where it is processed, what reaches Wallarm, who can access it, and which privacy laws apply.
+Wallarm protects your APIs by inspecting their traffic. This page explains what happens to your data: where it is processed, what reaches Wallarm and why, who can access it, and which privacy laws apply.
 
-You are the controller of the data in your traffic. Wallarm is a processor that handles it on your behalf under a Data Processing Agreement (DPA).
+You are the controller of the data in your traffic. Wallarm is a processor that handles it on your behalf under a Data Processing Agreement (DPA). For data Wallarm collects for its own purposes, such as website visitors, job applicants, and customer and vendor contacts, Wallarm is the controller. See the [Privacy Policy](https://www.wallarm.com/privacy-policy).
+
+<!-- TODO: legal to confirm the Privacy Policy URL (also linked in the FAQ). -->
 
 For short answers to common questions, see the [FAQ](#faq).
 
@@ -27,13 +29,13 @@ The Wallarm Cloud stores the security data that the Node sends, your settings, a
 
 ### What the Node sends and how you control it
 
-The Node sends the following data to the Wallarm Cloud:
+The Node collects data from the traffic it inspects. For the exact data and examples, see [Control over Export to Cloud](../admin-en/export-to-cloud.md). The Node sends the following data to the Wallarm Cloud:
 
-* **Statistics and metadata.** The number of requests and attacks, their sources and targets. No request content.
+* **Statistics and metadata.** The number of requests and attacks, their sources and targets, so that you can see traffic and attack trends. No request content.
 * **Attacks and incidents.** Full details of each malicious request, so that you can investigate it. Legitimate requests are not sent.
-* **Vulnerabilities found in traffic.** [Passive detection](detecting-vulnerabilities.md#passive-detection) sends the request and response in which it finds a vulnerability. They can contain personal data. You can turn passive detection off.
-* **API Sessions.** Metadata of each request, such as time, source IP address, endpoint, and response code. The Node also sends the values of the [context parameters](../api-sessions/setup.md#session-context) you choose, and you can hash them.
-* **API Discovery.** The metadata of your APIs: hosts and endpoint paths, names and data types of parameters, the response content type, and statistics. For MCP servers, the names and descriptions of their tools, prompts, resources, and arguments. Parameter values are not sent. See [details](../admin-en/export-to-cloud.md#api-discovery).
+* **Vulnerabilities found in traffic.** [Passive detection](detecting-vulnerabilities.md#passive-detection) sends the request and response in which it finds a vulnerability, so that you can confirm and fix it. The request and response can contain personal data. You can turn passive detection off.
+* **API Sessions.** Metadata of each request, such as time, source IP address, endpoint, and response code, so that you can see each user session's requests in order. The Node also sends the values of the [context parameters](../api-sessions/setup.md#session-context) you choose, and you can hash them.
+* **API Discovery.** The metadata of your APIs, used to build your API inventory: hosts and endpoint paths, names and data types of parameters, the response content type, and statistics. For MCP servers, the names and descriptions of their tools, prompts, resources, and arguments. Parameter values are not sent. See [details](../admin-en/export-to-cloud.md#api-discovery).
 * **Leaked password checks.** To check whether a password has leaked, the Node sends only the first characters of its hash. See [credential stuffing detection](credential-stuffing.md).
 
 Attack details are the data you are most likely to want to limit. You can mask them with two rules:
@@ -51,11 +53,13 @@ For all controls and examples, see [Control over Export to Cloud](../admin-en/ex
 
 If you connect Wallarm to messengers, ticketing systems, or SIEM systems, Wallarm sends notifications and events to the destinations you choose. They can include attack details. You choose and control the receiving services. See [Integrations](../user-guides/settings/integrations/integrations-intro.md).
 
+<!-- TODO: legal to decide how to arrange the where/who content (where data is stored, who can access it) next to the what/why/how content: keep it on this page or move it to a separate page linked from here. -->
+
 ### Where the Wallarm Cloud stores data
 
-You choose the EU Cloud or the US Cloud when you sign up. The Wallarm Cloud runs on the following service providers (sub-processors):
+You choose the EU cloud or the US cloud when you sign up, and your data is stored in that cloud. Wallarm Cloud runs on the following service providers (sub-processors):
 
-| Provider | What for | EU Cloud | US Cloud |
+| Provider | What for | EU cloud | US cloud |
 | --- | --- | --- | --- |
 | Google Cloud | Wallarm Cloud services and storage | The Netherlands | The United States |
 | ClickHouse Cloud | Database for attack and session data | Ireland | The United States |
@@ -80,6 +84,8 @@ Security Edge keeps data in these places:
 * **Wallarm operations monitoring.** A log entry for each request: client IP address, full URL with query parameters, `User-Agent` and `Referer` headers, and response code. Request bodies, cookies, and `Authorization` headers are not logged. Entries are deleted after 14 days.
 * **Wallarm management systems, in the United States.** TLS certificates and private keys for your domains, [mTLS](../installation/security-edge/inline/mtls.md) client keys if you use them, and your Security Edge settings. They are deleted when you remove the deployment.
 
+<!-- TODO: confirm the location of the management systems before publishing (also stated in the FAQ). -->
+
 In addition to the Wallarm Cloud providers, Security Edge runs Edge Nodes on Amazon Web Services and Microsoft Azure, in the regions you select. Its operations monitoring and management systems run on Amazon Web Services.
 
 Masking rules work with Security Edge too. Because the traffic is already outside your infrastructure, they hide values from Wallarm Console users rather than keep them in your network.
@@ -97,7 +103,7 @@ Some Wallarm features use large language models (LLMs). They run on Amazon Bedro
 
 **GDPR, UK GDPR, and Swiss FADP.** Wallarm meets its obligations as a processor under the EU General Data Protection Regulation (GDPR), the UK GDPR, and the Swiss Federal Act on Data Protection (FADP). They have no official certification, so the terms are set in the DPA that you sign with Wallarm. For transfers outside the European Economic Area, Switzerland, and the United Kingdom, the DPA relies on the Standard Contractual Clauses approved by the European Commission.
 
-**SOC 2 Type II.** An independent auditor checks Wallarm's security controls every year.
+<!-- TODO: legal to confirm the transfers sentence. -->
 
 To request the DPA, the list of sub-processors, or the SOC 2 Type II report (under a non-disclosure agreement), contact your Wallarm account manager or [security@wallarm.com](mailto:security@wallarm.com). For questions about personal data, contact [privacy@wallarm.com](mailto:privacy@wallarm.com).
 
@@ -113,7 +119,7 @@ Each answer below is short and links to the section of this page with the detail
 
 ### Who is responsible for my data?
 
-You are the controller of the data in your traffic. Wallarm is a processor that handles it on your behalf under a Data Processing Agreement (DPA). For the split of duties, see [Shared Responsibility for Clients' Data](shared-responsibility.md).
+You are the controller of the data in your traffic. Wallarm is a processor that handles it on your behalf under a Data Processing Agreement (DPA). For data Wallarm collects for its own purposes, such as website visitors, job applicants, and customer and vendor contacts, Wallarm is the controller. See the [Privacy Policy](https://www.wallarm.com/privacy-policy). For the split of duties, see [Shared Responsibility for Clients' Data](shared-responsibility.md).
 
 ### Where is my traffic inspected?
 
@@ -131,6 +137,8 @@ Use rules to mask the values of the request parts you choose, or to export only 
 
 Your data is stored in the Wallarm Cloud you choose when you sign up: the EU Cloud or the US Cloud. See [where the Wallarm Cloud stores data](#where-the-wallarm-cloud-stores-data). With Security Edge, some data is also kept in the United States, as described in [Security Edge](#security-edge).
 
+<!-- TODO: keep or drop "United States" together with the management systems note in Security Edge. -->
+
 ### Does Wallarm use AI models on my data?
 
 Some features do. They run on Amazon Bedrock in Wallarm's own AWS account: in Sweden for the EU Cloud and in the United States for the US Cloud. See [AI models](#ai-models).
@@ -143,6 +151,6 @@ Users you add to your Wallarm account can access your data, and so can Wallarm s
 
 Yes. Data is encrypted in transit with TLS. At rest, it is encrypted by the cloud providers that store it.
 
-### Which laws and standards apply?
+### Which laws apply?
 
-The GDPR, the UK GDPR, and the Swiss FADP apply. Wallarm is audited every year under SOC 2 Type II. See [regulations and compliance](#regulations-and-compliance).
+The GDPR, the UK GDPR, and the Swiss FADP apply. See [regulations and compliance](#regulations-and-compliance).
