@@ -10,6 +10,10 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 
 [How to migrate from previous all-in-one installer version](all-in-one.md)
 
+### 7.1.12 (2026-12-03)
+
+* Improved postanalytics export worker stability and logging
+
 ### 7.1.11 (2026-11-30)
 
 * No changes for this artifact
@@ -129,6 +133,19 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 ## Helm chart for Wallarm NGINX Ingress controller
 
 [How to upgrade](ingress-controller.md)
+
+### 7.1.12 (2026-12-03)
+
+* Improved postanalytics export worker stability and logging
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-107493](https://nvd.nist.gov/vuln/detail/CVE-2026-107493)
+    * [CVE-2026-84786](https://nvd.nist.gov/vuln/detail/CVE-2026-84786)
+    * [CVE-2026-124709](https://nvd.nist.gov/vuln/detail/CVE-2026-124709)
+    * [CVE-2026-121482](https://nvd.nist.gov/vuln/detail/CVE-2026-121482)
+    * [CVE-2026-107494](https://nvd.nist.gov/vuln/detail/CVE-2026-107494)
+    * [CVE-2026-84785](https://nvd.nist.gov/vuln/detail/CVE-2026-84785)
+    * [CVE-2026-120666](https://nvd.nist.gov/vuln/detail/CVE-2026-120666)
 
 ### 7.1.11 (2026-11-30)
 
@@ -317,6 +334,19 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 
 [How to upgrade](docker-container.md)
 
+### 7.1.12 (2026-12-03)
+
+* Improved postanalytics export worker stability and logging
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-107493](https://nvd.nist.gov/vuln/detail/CVE-2026-107493)
+    * [CVE-2026-84786](https://nvd.nist.gov/vuln/detail/CVE-2026-84786)
+    * [CVE-2026-124709](https://nvd.nist.gov/vuln/detail/CVE-2026-124709)
+    * [CVE-2026-121482](https://nvd.nist.gov/vuln/detail/CVE-2026-121482)
+    * [CVE-2026-107494](https://nvd.nist.gov/vuln/detail/CVE-2026-107494)
+    * [CVE-2026-84785](https://nvd.nist.gov/vuln/detail/CVE-2026-84785)
+    * [CVE-2026-120666](https://nvd.nist.gov/vuln/detail/CVE-2026-120666)
+
 ### 7.1.11 (2026-11-30)
 
 * Fixed security vulnerabilities:
@@ -463,6 +493,10 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 
 [How to upgrade](cloud-image.md)
 
+### 7.1.12 (2026-12-03)
+
+* Improved postanalytics export worker stability and logging
+
 ### 7.1.10 (2026-11-25)
 
 * Added support for NGINX stable 1.30.8
@@ -581,6 +615,10 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 ## Google Cloud Platform Image
 
 [How to upgrade](cloud-image.md)
+
+### wallarm-node-7-1-12-20261202-214619 (2026-12-03)
+
+* Improved postanalytics export worker stability and logging
 
 ### wallarm-node-7-1-7-20261105-160329 (2026-11-06)
 
