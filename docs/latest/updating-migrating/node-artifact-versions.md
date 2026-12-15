@@ -10,6 +10,20 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 
 [How to migrate from previous all-in-one installer version](all-in-one.md)
 
+### 7.1.13 (2026-12-15)
+
+* Added support for NGINX stable 1.30.9
+* Added support for NGINX mainline 1.31.11
+* Made optional the export of [`overlimit_res`](../user-guides/rules/configure-overlimit-res-detection.md) attack hits without other attacks in the request body
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-137663](https://nvd.nist.gov/vuln/detail/CVE-2026-137663)
+    * [CVE-2026-141128](https://nvd.nist.gov/vuln/detail/CVE-2026-141128)
+    * [CVE-2026-141132](https://nvd.nist.gov/vuln/detail/CVE-2026-141132)
+    * [CVE-2026-141133](https://nvd.nist.gov/vuln/detail/CVE-2026-141133)
+    * [CVE-2026-141135](https://nvd.nist.gov/vuln/detail/CVE-2026-141135)
+    * [CVE-2026-141138](https://nvd.nist.gov/vuln/detail/CVE-2026-141138)
+
 ### 7.1.12 (2026-12-03)
 
 * Improved postanalytics export worker stability and logging
@@ -133,6 +147,11 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 ## Helm chart for Wallarm NGINX Ingress controller
 
 [How to upgrade](ingress-controller.md)
+
+### 7.1.13 (2026-12-15)
+
+* Updated the bundled NGINX to 1.31.11
+* Made optional the export of [`overlimit_res`](../user-guides/rules/configure-overlimit-res-detection.md) attack hits without other attacks in the request body
 
 ### 7.1.12 (2026-12-03)
 
@@ -334,6 +353,19 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 
 [How to upgrade](docker-container.md)
 
+### 7.1.13 (2026-12-15)
+
+* Added support for NGINX stable 1.30.9
+* Made optional the export of [`overlimit_res`](../user-guides/rules/configure-overlimit-res-detection.md) attack hits without other attacks in the request body
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-137663](https://nvd.nist.gov/vuln/detail/CVE-2026-137663)
+    * [CVE-2026-141128](https://nvd.nist.gov/vuln/detail/CVE-2026-141128)
+    * [CVE-2026-141132](https://nvd.nist.gov/vuln/detail/CVE-2026-141132)
+    * [CVE-2026-141133](https://nvd.nist.gov/vuln/detail/CVE-2026-141133)
+    * [CVE-2026-141135](https://nvd.nist.gov/vuln/detail/CVE-2026-141135)
+    * [CVE-2026-141138](https://nvd.nist.gov/vuln/detail/CVE-2026-141138)
+
 ### 7.1.12 (2026-12-03)
 
 * Improved postanalytics export worker stability and logging
@@ -492,6 +524,19 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 ## Amazon Machine Image (AMI)
 
 [How to upgrade](cloud-image.md)
+
+### 7.1.13 (2026-12-15)
+
+* Added support for NGINX stable 1.30.9
+* Made optional the export of [`overlimit_res`](../user-guides/rules/configure-overlimit-res-detection.md) attack hits without other attacks in the request body
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-137663](https://nvd.nist.gov/vuln/detail/CVE-2026-137663)
+    * [CVE-2026-141128](https://nvd.nist.gov/vuln/detail/CVE-2026-141128)
+    * [CVE-2026-141132](https://nvd.nist.gov/vuln/detail/CVE-2026-141132)
+    * [CVE-2026-141133](https://nvd.nist.gov/vuln/detail/CVE-2026-141133)
+    * [CVE-2026-141135](https://nvd.nist.gov/vuln/detail/CVE-2026-141135)
+    * [CVE-2026-141138](https://nvd.nist.gov/vuln/detail/CVE-2026-141138)
 
 ### 7.1.12 (2026-12-03)
 
