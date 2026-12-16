@@ -10,6 +10,10 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 
 [How to migrate from previous all-in-one installer version](all-in-one.md)
 
+### 7.1.14 (2026-12-16)
+
+* No changes for this artifact
+
 ### 7.1.13 (2026-12-15)
 
 * Added support for NGINX stable 1.30.9
@@ -147,6 +151,10 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 ## Helm chart for Wallarm NGINX Ingress controller
 
 [How to upgrade](ingress-controller.md)
+
+### 7.1.14 (2026-12-16)
+
+* No changes for this artifact
 
 ### 7.1.13 (2026-12-15)
 
@@ -353,6 +361,10 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 
 [How to upgrade](docker-container.md)
 
+### 7.1.14 (2026-12-16)
+
+* Fixed the Docker image failing to start NGINX with a `Permission denied` error when run under numeric user ID 101, a regression since 7.1.12
+
 ### 7.1.13 (2026-12-15)
 
 * Added support for NGINX stable 1.30.9
@@ -524,6 +536,10 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 ## Amazon Machine Image (AMI)
 
 [How to upgrade](cloud-image.md)
+
+### 7.1.14 (2026-12-16)
+
+* No changes for this artifact
 
 ### 7.1.13 (2026-12-15)
 
