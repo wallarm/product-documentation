@@ -21,6 +21,10 @@ new loggin variable wallarm_block_reason
 new attack types in logging variables and search bars?
 -->
 
+### 6.13.12 (2026-12-17)
+
+* Minor improvements to NGINX patch handling
+
 ### 6.13.11 (2026-12-16)
 
 * No changes for this artifact
@@ -413,6 +417,10 @@ To mitigate the risk of the NGINX vulnerabilities [CVE-2026-42945](https://nvd.n
 ## Helm chart for Wallarm NGINX Ingress controller
 
 [How to upgrade](ingress-controller.md)
+
+### 6.13.12 (2026-12-17)
+
+* Minor improvements to NGINX patch handling
 
 ### 6.13.11 (2026-12-16)
 
@@ -858,6 +866,10 @@ To mitigate the risk of the NGINX vulnerabilities [CVE-2026-42945](https://nvd.n
 
 [How to upgrade](sidecar-proxy.md)
 
+### 6.13.12 (2026-12-17)
+
+* Minor improvements to NGINX patch handling
+
 ### 6.13.11 (2026-12-16)
 
 * No changes for this artifact
@@ -1255,6 +1267,10 @@ To mitigate the risk of the NGINX vulnerabilities [CVE-2026-42945](https://nvd.n
 ## NGINX-based Docker image
 
 [How to upgrade](docker-container.md)
+
+### 6.13.12 (2026-12-17)
+
+* Minor improvements to NGINX patch handling
 
 ### 6.13.11 (2026-12-16)
 
@@ -1669,6 +1685,10 @@ To mitigate the risk of the NGINX vulnerabilities [CVE-2026-42945](https://nvd.n
 ## Amazon Machine Image (AMI)
 
 [How to upgrade](cloud-image.md)
+
+### 6.13.12 (2026-12-17)
+
+* Minor improvements to NGINX patch handling
 
 ### 6.13.11 (2026-12-16)
 
