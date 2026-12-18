@@ -60,7 +60,7 @@ extra:
   language_name: English
   language_lowercase: en
   playground_button_name: "Schedule a Demo"
-  try_button_name: "Try For Free"
+  try_button_name: "Start Free Trial"
   footer:
     need_help: Need help or have questions?
     contact_support: Contact Support
