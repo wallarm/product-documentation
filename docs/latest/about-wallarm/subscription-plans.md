@@ -112,3 +112,9 @@ Available Security Edge deployments include:
 * [Security Edge Connectors](../installation/security-edge/se-connector.md)
 
 To inquire about this subscription, please contact [sales@wallarm.com](mailto:sales@wallarm.com).
+
+## Free trial
+
+New accounts start with a [free trial](../quickstart/free-trial.md) of Wallarm API Security. The trial lasts 30 days or 500,000 requests, whichever comes first, counted from the first request to a Wallarm Node. During the trial, you can run a live demo or connect your own traffic through Security Edge or a self-hosted Node.
+
+To continue after the trial, contact [sales@wallarm.com](mailto:sales@wallarm.com).

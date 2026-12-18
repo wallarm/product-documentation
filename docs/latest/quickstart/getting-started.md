@@ -2,7 +2,7 @@
 
 [Wallarm AI Control Platform](../about-wallarm/overview.md) is an AI and API security platform with four products, each with its own onboarding path:
 
-* **[Wallarm API Security](#wallarm-api-security)** — start self-service: explore the Playground and sign up for a Wallarm account.
+* **[Wallarm API Security](#wallarm-api-security)** — start self-service: explore the Playground and start the [free trial](free-trial.md).
 * **[Wallarm Infrastructure Discovery](#wallarm-infrastructure-discovery)** (AWS-only) — subscribe through AWS Marketplace.
 * **[Wallarm AI Hypervisor](#wallarm-ai-hypervisor)** (AWS-only) — separate onboarding flow through Sales.
 * **[Wallarm API Security Testing](../about-wallarm/detecting-vulnerabilities.md)** — no separate onboarding: it is included with every Wallarm account. Passive vulnerability detection runs by default, and you can enable AASM during [signup](#wallarm-account).
@@ -16,7 +16,7 @@ Wallarm API Security delivers discovery and protection for your APIs: internal s
 You can start in one of the following ways:
 
 * [Playground](#playground) — explore Wallarm Console with realistic data; no signup required.
-* [Wallarm account](#wallarm-account) — register with Wallarm and start protecting your own traffic, with Wallarm API Security Testing (passive detection enabled by default, plus optional AASM).
+* [Wallarm account](#wallarm-account) — sign up for the [free trial](free-trial.md) and try Wallarm on a live demo or on your own traffic, with Wallarm API Security Testing (passive detection enabled by default, plus optional AASM).
 
 ### Playground
 
@@ -28,7 +28,7 @@ To try Wallarm on your own traffic, [create a Wallarm account](#wallarm-account)
 
 ### Wallarm account
 
-Every new account created in the Wallarm Console includes:
+A new account starts with the [free trial](free-trial.md): 30 days or 500,000 requests, whichever comes first, counted from the first request to a Wallarm Node. Every new account created in the Wallarm Console includes:
 
 * **Wallarm API Security** core capabilities — API protection, attack detection, custom rules, integrations.
 * **[Wallarm API Security Testing](../about-wallarm/detecting-vulnerabilities.md)** — proactively finds vulnerabilities in your applications and APIs through passive detection (enabled by default) and optional **[AASM](../api-attack-surface/overview.md)** for agentless discovery of your external hosts and APIs.
