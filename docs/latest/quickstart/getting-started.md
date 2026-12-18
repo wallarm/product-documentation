@@ -30,7 +30,7 @@ To try Wallarm on your own traffic, [create a Wallarm account](#wallarm-account)
 
 A new account starts with the [free trial](free-trial.md): 30 days or 500,000 requests, whichever comes first, counted from the first request to a Wallarm Node. Every new account created in the Wallarm Console includes:
 
-* **Wallarm API Security** core capabilities — API protection, attack detection, custom rules, integrations.
+* **[Wallarm API Security](../about-wallarm/api-security-overview.md)** core capabilities — API protection, attack detection, custom rules, integrations.
 * **[Wallarm API Security Testing](../about-wallarm/detecting-vulnerabilities.md)** — proactively finds vulnerabilities in your applications and APIs through passive detection (enabled by default) and optional **[AASM](../api-attack-surface/overview.md)** for agentless discovery of your external hosts and APIs.
 * **[Wallarm Infrastructure Discovery](../infrastructure-discovery/overview.md)** (AWS-only) — cross-account AWS asset and shadow AI discovery, with findings from native AWS security services on a single relationship graph. Procured separately through AWS Marketplace.
 
