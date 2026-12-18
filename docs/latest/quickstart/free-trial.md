@@ -6,7 +6,7 @@ The Wallarm free trial is a trial subscription that lets you evaluate Wallarm AP
 
 To start the trial, sign up for Wallarm in the [US Cloud](https://us1.my.wallarm.com/signup/?utm_source=wallarm_docs&utm_campaign=free_trial_guide) or the [EU Cloud](https://my.wallarm.com/signup/?utm_source=wallarm_docs&utm_campaign=free_trial_guide). The Cloud you choose is where Wallarm stores your data.
 
-The trial requires a work email. Sign-up does not accept free email services or disposable mailboxes, and no credit card is required.
+The trial requires a work email. Sign-up does not accept free email services or disposable mailboxes.
 
 Each company email domain can have one trial account. If a colleague has already started the trial, ask them to invite you to their account. A trial account can invite users with email addresses at its sign-up domain and the subdomains of that domain.
 
