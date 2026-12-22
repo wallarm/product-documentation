@@ -55,14 +55,12 @@ If you connect Wallarm to messengers, ticketing systems, or SIEM systems, Wallar
 
 ### Where the Wallarm Cloud stores data
 
-You choose the EU cloud or the US cloud when you sign up, and your data is stored in that cloud. Wallarm Cloud runs on the following service providers (sub-processors):
+You choose the EU cloud or the US cloud when you sign up, and your data is stored in that cloud. Wallarm Cloud runs on third-party cloud providers (sub-processors):
 
-| Provider | What for | EU cloud | US cloud |
-| --- | --- | --- | --- |
-| Google Cloud | Wallarm Cloud services and storage | The Netherlands | The United States |
-| ClickHouse Cloud | Database for attack and session data | Ireland | The United States |
-| Amazon Web Services | Storage of security data | Ireland | The United States |
-| Amazon Bedrock (AWS) | [AI models](#ai-models) | Sweden | The United States |
+* **EU cloud.** Data is stored in the Netherlands and Ireland.
+* **US cloud.** Data is stored in the United States.
+
+For where AI models run, see [AI models](#ai-models). To request the list of sub-processors, see [regulations and compliance](#regulations-and-compliance).
 
 Data is encrypted in transit with TLS. At rest, it is encrypted by the cloud providers that store it.
 
@@ -84,7 +82,7 @@ Security Edge keeps data in these places:
 
 <!-- TODO: confirm the location of the management systems before publishing (also stated in the FAQ). -->
 
-In addition to the Wallarm Cloud providers, Security Edge runs Edge Nodes on Amazon Web Services and Microsoft Azure, in the regions you select. Its operations monitoring and management systems run on Amazon Web Services.
+In addition to the Wallarm Cloud providers, Security Edge runs Edge Nodes on public cloud providers, in the regions you select.
 
 Masking rules work with Security Edge too. Because the traffic is already outside your infrastructure, they hide values from Wallarm Console users rather than keep them in your network.
 
@@ -92,7 +90,7 @@ Only Wallarm engineers who run Security Edge can access Edge Nodes, through a VP
 
 ## AI models
 
-Some Wallarm features use large language models (LLMs). They run on Amazon Bedrock in Wallarm's own AWS account: in Sweden for the EU Cloud and in the United States for the US Cloud.
+Some Wallarm features use large language models (LLMs). They run on a cloud AI service in Wallarm's own cloud account: in Sweden for the EU Cloud and in the United States for the US Cloud.
 
 * **AI analysis of security events.** AI agents review false positives, investigate unusual attacks, and write summaries. They receive attack details, including the values in the attacked parts of requests.
 * **AI assistant in Wallarm Console.** It receives what you type in the chat.
@@ -137,7 +135,7 @@ Your data is stored in the Wallarm Cloud you choose when you sign up: the EU Clo
 
 ### Does Wallarm use AI models on my data?
 
-Some features do. They run on Amazon Bedrock in Wallarm's own AWS account: in Sweden for the EU Cloud and in the United States for the US Cloud. See [AI models](#ai-models).
+Some features do. They run on a cloud AI service in Wallarm's own cloud account: in Sweden for the EU Cloud and in the United States for the US Cloud. See [AI models](#ai-models).
 
 ### Who can access my data?
 
