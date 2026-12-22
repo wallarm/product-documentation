@@ -7,6 +7,7 @@ To deploy the Wallarm [Security Edge for inline traffic analysis](overview.md), 
 * [Security Edge subscription](../../../about-wallarm/subscription-plans.md) (free or paid)
 * Ability to edit DNS records for your domains to verify ownership and route traffic to Wallarm
 * Selecting gRPC traffic for locations is supported starting from Edge Node version 6.6.0
+* [Uploading your own server certificate](#uploading-your-own-certificate-optional) is supported starting from Edge Node version 7.1.13
 
 ## Configuration flow
 
@@ -113,12 +114,13 @@ To restrict your origins to trusted traffic only, allow Edge Node connections us
 
 * If the Edge Inline Node is deployed as a direct, Internet-facing solution, Wallarm requires certificates to securely route traffic to your origin servers. Certificates are issued based on the DNS zones specified in this section.
 
-    Once configuration is complete, Wallarm provides a CNAME for each DNS zone. Add this CNAME record to your DNS settings to verify domain ownership and complete the certificate issuance process.
+    By default, Wallarm issues Let's Encrypt certificates and renews them automatically. Once configuration is complete, Wallarm provides a CNAME for each DNS zone. Add this CNAME record to your DNS settings to verify domain ownership and complete the certificate issuance process.
 * If your origin servers are behind a third-party service (e.g., a CDN or a DDoS protection provider like Cloudflare or Akamai) that proxies traffic, certificate issuance is not required. In this case, select the **Skip certificate issuance** option.
+* If you need to use a certificate from your own Certificate Authority (CA), [upload it](#uploading-your-own-certificate-optional) and select it for the DNS zone.
 
-![!](../../../images/waf-installation/security-edge/inline/certificates.png)
+![!](../../../images/waf-installation/security-edge/inline/certificate-selection.png)
 
-You can specify multiple DNS zones, each with a different certificate issuance approach.
+You can specify multiple DNS zones, each with a different certificate option.
 
 <a name="caa-records-for-wallarm-se"></a>
 !!! info "CAA records"
@@ -135,6 +137,37 @@ You can specify multiple DNS zones, each with a different certificate issuance a
     ```
     dig +short CAA your-domain.com
     ```
+
+### Uploading your own certificate (optional)
+
+You can upload your own server certificate and private key for the Edge Node to serve instead of the certificate issued by Wallarm. In this case, Wallarm does not request a Let's Encrypt certificate for the DNS zone, and the certificate CNAME record is not required.
+
+1. In the **Certificates** section, click **Upload certificate**.
+1. Specify a name to identify the certificate in the list, then paste or upload the following:
+
+    * **Server certificate**: PEM format, the server certificate first, followed by the intermediate certificates in order. Each certificate must be issued by the next one. The root certificate is optional.
+    * **Private key**: unencrypted RSA or EC key in PEM format that matches the server certificate. If the key file contains an `EC PARAMETERS` block, remove it.
+
+    ![!](../../../images/waf-installation/security-edge/inline/certificate-upload.png)
+
+1. In **DNS zones**, select the uploaded certificate for the required zone.
+
+The server certificate must meet the following requirements:
+
+* It is currently valid. Expired and not yet valid certificates are rejected.
+* Its DNS Subject Alternative Names (SANs) cover every host of the DNS zone. The Common Name (CN) and IP address SANs are not considered.
+
+    A wildcard covers only one subdomain level and does not cover the apex domain. For example, `*.example.com` covers `api.example.com`, but not `example.com` or `v1.api.example.com`.
+* If the Extended Key Usage (EKU) extension is present, it includes `serverAuth`.
+
+!!! warning "Switching back to Let's Encrypt is not supported"
+    Once a DNS zone uses an uploaded certificate, you cannot switch this zone back to a Let's Encrypt certificate. You can only select another uploaded certificate.
+
+**Renewing an uploaded certificate**
+
+Wallarm does not renew uploaded certificates. Before the current certificate expires, upload a new one and select it for the DNS zone.
+
+You can delete an uploaded certificate only if no DNS zone uses it.
 
 ## 4. Hosts
 
@@ -203,7 +236,7 @@ Examples:
 
 ## 6. Certificate CNAME configuration
 
-For domain verification, add the CNAME records provided in the Wallarm Console to your DNS provider's settings for each DNS zone. These records are required for Wallarm to verify domain ownership and issue certificates.
+For domain verification, add the CNAME records provided in the Wallarm Console to your DNS provider's settings for each DNS zone. These records are required for Wallarm to verify domain ownership and issue certificates. DNS zones with an [uploaded certificate](#uploading-your-own-certificate-optional) do not require this step.
 
 !!! warning "Do not remove the certificate CNAME"
     The certificate CNAME record must stay in your DNS settings. It is needed for further deployment configuration updates and certificate renewal.
@@ -222,7 +255,7 @@ To send client requests through the Edge Node, update your DNS records based on 
 
 If your protected host is a third-level (or higher-level) domain (e.g., `api.example.com`), you need to specify the CNAME record pointing to the Wallarm‑provided FQDN in your DNS zone.
 
-Once the certificate CNAME is verified, a **Traffic CNAME** is available for each host. If no certificate is issued, the CNAME is available immediately after the configuration is complete.
+Once the certificate CNAME is verified, a **Traffic CNAME** is available for each host. If Wallarm does not issue a certificate for the DNS zone, the CNAME is available immediately after the configuration is complete.
 
 * Single cloud deployment: use the **Traffic CNAME for the selected cloud provider**.
 * Multi-cloud deployment: use the **Traffic CNAME (Global)** to automatically distribute traffic across all selected regions and providers.
