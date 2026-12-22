@@ -60,7 +60,9 @@ You choose the EU cloud or the US cloud when you sign up, and your data is store
 * **EU cloud.** Data is stored in the Netherlands and Ireland.
 * **US cloud.** Data is stored in the United States.
 
-For where AI models run, see [AI models](#ai-models). To request the list of sub-processors, see [regulations and compliance](#regulations-and-compliance).
+For where AI models run, see [AI models](#ai-models).
+
+To get the list of sub-processors, contact your Wallarm account manager or [security@wallarm.com](mailto:security@wallarm.com).
 
 Data is encrypted in transit with TLS. At rest, it is encrypted by the cloud providers that store it.
 
@@ -132,6 +134,10 @@ Use rules to mask the values of the request parts you choose, or to export only 
 Your data is stored in the Wallarm Cloud you choose when you sign up: the EU Cloud or the US Cloud. See [where the Wallarm Cloud stores data](#where-the-wallarm-cloud-stores-data). With Security Edge, some data is also kept in the United States, as described in [Security Edge](#security-edge).
 
 <!-- TODO: keep or drop "United States" together with the management systems note in Security Edge. -->
+
+### Which sub-processors does Wallarm use?
+
+Wallarm runs on third-party cloud providers. To get the list of sub-processors, contact your Wallarm account manager or [security@wallarm.com](mailto:security@wallarm.com). See [where the Wallarm Cloud stores data](#where-the-wallarm-cloud-stores-data).
 
 ### Does Wallarm use AI models on my data?
 
