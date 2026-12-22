@@ -99,9 +99,7 @@ Some Wallarm features use large language models (LLMs). They run on Amazon Bedro
 
 ## Regulations and compliance
 
-**GDPR, UK GDPR, and Swiss FADP.** Wallarm meets its obligations as a processor under the EU General Data Protection Regulation (GDPR), the UK GDPR, and the Swiss Federal Act on Data Protection (FADP). They have no official certification, so the terms are set in the DPA that you sign with Wallarm. For transfers outside the European Economic Area, Switzerland, and the United Kingdom, the DPA relies on the Standard Contractual Clauses approved by the European Commission.
-
-<!-- TODO: legal to confirm the transfers sentence. -->
+**GDPR, UK GDPR, and Swiss FADP.** Wallarm meets its obligations as a processor under the EU General Data Protection Regulation (GDPR), the UK GDPR, and the Swiss Federal Act on Data Protection (FADP). They have no official certification, so the terms are set in the DPA that you sign with Wallarm. For transfers of personal data from the European Economic Area (EEA), the United Kingdom, or Switzerland to countries without an adequacy decision, the DPA uses the EU Standard Contractual Clauses (Module 2, controller to processor), with the UK International Data Transfer Addendum for UK data and the required adjustments for Swiss data.
 
 To request the DPA, the list of sub-processors, or the SOC 2 Type II report (under a non-disclosure agreement), contact your Wallarm account manager or [security@wallarm.com](mailto:security@wallarm.com). For questions about personal data, contact [privacy@wallarm.com](mailto:privacy@wallarm.com).
 
