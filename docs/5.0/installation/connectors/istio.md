@@ -742,6 +742,7 @@ If you are running Envoy outside Istio, insert the filter and cluster directly i
     - ...
     - name: wallarm_cluster
       connect_timeout: 30s
+      type: STRICT_DNS
       load_assignment:
         cluster_name: wallarm_cluster
         endpoints: # Wallarm Node endpoint
