@@ -9,7 +9,7 @@ SAP API Management provides authentication and authorization, traffic management
 The Wallarm connector for SAP API Management supports the **synchronous** and **asynchronous** traffic analysis:
 
 === "Synchronous traffic flow"
-    In [synchronous (in-line)](../inline/overview.md) mode, the Wallarm policy sends each request to the Wallarm Node and holds it until the Node responds. Based on the Node's [filtration mode](../../admin-en/configure-wallarm-mode.md), malicious requests are blocked with `403` and never reach your target endpoint, providing real-time threat mitigation.
+    In [synchronous](overview.md#how-it-works) mode, the Wallarm policy sends each request to the Wallarm Node and holds it until the Node responds. Based on the Node's [filtration mode](../../admin-en/configure-wallarm-mode.md), malicious requests are blocked with `403` and never reach your target endpoint, providing real-time threat mitigation.
 === "Asynchronous traffic flow"
     In [asynchronous (out-of-band)](../oob/overview.md) mode, the Wallarm policy mirrors requests and responses to the Node without waiting for a reply. Requests are never held or blocked. Malicious requests are logged in Wallarm Console.
 
@@ -88,7 +88,7 @@ Add the following entries:
 Run the preparation script from the code bundle against the exported proxy. Choose the traffic flow mode:
 
 ```bash
-# Synchronous (in-line)
+# Synchronous
 ./prepare.sh --mode sync <PATH_TO_EXPORTED_PROXY>.zip
 
 # Asynchronous (out-of-band)

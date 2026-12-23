@@ -11,7 +11,7 @@ hide:
 
 # IBM API Connect for wizard
 
-The Wallarm Edge node can be connected to your IBM DataPower in [synchronous](../inline/overview.md) mode to inspect traffic before it reaches the managed APIs - without blocking any requests.
+The Wallarm Edge node can be connected to your IBM DataPower in [synchronous](overview.md#how-it-works) mode to inspect traffic before it reaches the managed APIs - without blocking any requests.
 
 Follow the steps below to set up the connection.
 

@@ -16,7 +16,7 @@
 
 To integrate Wallarm with IBM API Connect, **deploy a Wallarm node externally** and **configure IBM API Gateway to proxy traffic to the node** for inspection.
 
-The Wallarm connector for IBM API Connect supports [in-line](../inline/overview.md) traffic analysis. Starting with policy version 1.0.2, it also supports [out-of-band](../oob/overview.md) traffic analysis, enabled with the [`failSafeBlock`](#3-integrate-wallarm-inspection-steps-into-the-assembly-pipeline) parameter set to `false`.
+The Wallarm connector for IBM API Connect supports [synchronous](overview.md#how-it-works) traffic analysis. Starting with policy version 1.0.2, it also supports [out-of-band](../oob/overview.md) traffic analysis, enabled with the [`failSafeBlock`](#3-integrate-wallarm-inspection-steps-into-the-assembly-pipeline) parameter set to `false`.
 
 ![](../../images/waf-installation/gateways/ibm/ibm-traffic-flow-inline.png)
 
@@ -264,7 +264,7 @@ To test the functionality of the deployed policies, follow these steps:
     
     ![Attacks in the interface][attacks-in-ui-image]
 
-    If the Wallarm node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md) and the traffic flows in-line, the request will also be blocked (the screenshot demonstrates this case).
+    If the Wallarm node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md), the request will also be blocked (the screenshot demonstrates this case).
 
 ## Upgrading the policies
 

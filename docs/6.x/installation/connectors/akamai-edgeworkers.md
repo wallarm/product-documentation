@@ -11,7 +11,7 @@ For customers delivering their APIs through [Akamai CDN](https://www.akamai.com/
 
 To use Wallarm as a connector for Akamai, you need to **deploy the Wallarm node externally** and **apply the Wallarm-provided code bundle in Akamai** to route traffic to the Wallarm node for analysis.
 
-The Wallarm connector for Akamai supports both [synchronous (in-line)](../inline/overview.md) and [asynchronous (out‑of‑band)](../oob/overview.md) traffic analysis:
+The Wallarm connector for Akamai supports both [synchronous](overview.md#how-it-works) and [asynchronous (out‑of‑band)](../oob/overview.md) traffic analysis:
 
 === "Synchronous traffic flow"
     ![!Akamai synchronous traffic flow with Wallarm EdgeWorker](../../images/waf-installation/gateways/akamai/traffic-flow-sync.png)

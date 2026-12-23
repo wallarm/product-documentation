@@ -16,13 +16,13 @@
 
 To use Wallarm as a connector for CloudFront, you need to **deploy the Wallarm node externally** and **run Wallarm-provided Lambda@Edge functions** to route traffic to the Wallarm node for analysis.
 
-The CloudFront connector supports both [in-line](../inline/overview.md) and [out-of-band](../oob/overview.md) traffic analysis:
+The CloudFront connector supports both [synchronous](overview.md#how-it-works) and [out-of-band](../oob/overview.md) traffic analysis:
 
-=== "In-line traffic flow"
+=== "Synchronous traffic flow"
 
     If Wallarm is configured to block malicious activity:
 
-    ![Cloudfront with Wallarm - in-line scheme](../../images/waf-installation/gateways/cloudfront/traffic-flow-inline.png)
+    ![Cloudfront with Wallarm - synchronous scheme](../../images/waf-installation/gateways/cloudfront/traffic-flow-inline.png)
 === "Out-of-band traffic flow"
     ![Cloudfront with Wallarm - out-of-band scheme](../../images/waf-installation/gateways/cloudfront/traffic-flow-oob.png)
 
@@ -178,7 +178,7 @@ To test the functionality of the deployed functions, follow these steps:
     
     ![Attacks in the interface][attacks-in-ui-image]
 
-    If the Wallarm node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md) and the traffic flows in-line, the request will also be blocked.
+    If the Wallarm node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md) and the connector analyzes traffic synchronously, the request will also be blocked.
 
 ## Upgrading the Lambda@Edge functions
 

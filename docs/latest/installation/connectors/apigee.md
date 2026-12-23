@@ -21,7 +21,7 @@ To use Wallarm as a connector for Apigee APIM, you need to **deploy the Wallarm 
 The Wallarm connector for Apigee APIM supports the **synchronous** and **asynchronous** traffic analysis:
 
 === "Synchronous traffic flow"
-    In [synchronous (inline)](../inline/overview.md) mode, the policy intercepts requests and sends them to the Wallarm Node for inspection. Based on the Node's [filtration mode](../../admin-en/configure-wallarm-mode.md), malicious requests may be blocked with `403`, providing real-time threat mitigation.
+    In [synchronous](overview.md#how-it-works) mode, the policy intercepts requests and sends them to the Wallarm Node for inspection. Based on the Node's [filtration mode](../../admin-en/configure-wallarm-mode.md), malicious requests may be blocked with `403`, providing real-time threat mitigation.
 
     ![Apigee APIM with Wallarm policy, synchronous traffic analysis](../../images/waf-installation/gateways/apigee/traffic-flow-apigee-inline.png)
 === "Asynchronous traffic flow"
@@ -92,7 +92,7 @@ The bundle contains:
 
 * Wallarm shared flow bundles to deploy in Apigee:
   
-    * `Wallarm-Sync-Request-Flow.zip` and `Wallarm-Sync-Response-Flow.zip` for [synchronous](../inline/overview.md) analysis
+    * `Wallarm-Sync-Request-Flow.zip` and `Wallarm-Sync-Response-Flow.zip` for [synchronous](overview.md#how-it-works) analysis
     * `Wallarm-Async-Request-Flow.zip` and `Wallarm-Async-Response-Flow.zip` for [asynchronous](../oob/overview.md) analysis
 
 * Sample, ready-to-use API proxies you can modify and reuse:

@@ -18,7 +18,7 @@ To use Wallarm with Istio, you need to **deploy a Wallarm Node** (either externa
 !!! info "Sidecar support"
     This guide uses the Ingress Gateway as the main example, but the same approach also works for Istio sidecars. In both cases, you use Envoy's External Processing (`ext_proc`) filter. To apply the same `EnvoyFilter` patterns to sidecar proxies, target the appropriate context (e.g., `SIDECAR_INBOUND` or `SIDECAR_OUTBOUND`) instead of `GATEWAY` when configuring the filter. [See the full Sidecar example](#sidecar-filter-selected-domains-intra-cluster-external-traffic).
 
-The Wallarm connector for Istio ingress supports both [synchronous (in-line)](../inline/overview.md) and [asynchronous (out‑of‑band)](../oob/overview.md) traffic analysis:
+The Wallarm connector for Istio ingress supports both [synchronous](overview.md#how-it-works) and [asynchronous (out‑of‑band)](../oob/overview.md) traffic analysis:
 
 === "Synchronous traffic flow"
     ![Istio with synchronous traffic flow to the Wallarm Node](../../images/waf-installation/gateways/istio/traffic-flow-sync.png)
@@ -79,7 +79,7 @@ If you already have a gateway `EnvoyFilter`, merge the `HTTP_FILTER` and `CLUSTE
 
 #### If your Wallarm Node is publicly reachable
 
-=== "Synchronous (inline) analysis"
+=== "Synchronous analysis"
     ```yaml hl_lines="9 28-29 31 48-49 58"
     apiVersion: networking.istio.io/v1alpha3
     kind: EnvoyFilter
@@ -231,7 +231,7 @@ kubectl apply -f <ENVOYFILTER_FILE_NAME>.yaml
 
 #### If your Wallarm Node is internal (`ClusterIP`)
 
-=== "Synchronous (inline) analysis"
+=== "Synchronous analysis"
     ```yaml hl_lines="11 26 31-32 52-53 62"
     apiVersion: v1
     items:
@@ -433,7 +433,7 @@ To test the functionality of the deployed filter, follow these steps:
 
     ![Attacks in the interface][attacks-in-ui-image]
 
-    If the Wallarm node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md) and the traffic flows in-line, the request will also be blocked.
+    If the Wallarm node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md) and the connector analyzes traffic synchronously, the request will also be blocked.
 
 ## Advanced configuration options
 

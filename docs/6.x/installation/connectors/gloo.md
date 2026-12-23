@@ -15,7 +15,7 @@ This guide describes how to secure your APIs managed by [Gloo Gateway (Gloo Edge
 
 To use Wallarm with Gloo, you need to **deploy a Wallarm Node** within your cluster and configure Gloo's `ext_proc` integration to send traffic to the Node over gRPC for analysis.
 
-The Wallarm connector for Gloo Gateway supports only [synchronous (in-line)](../inline/overview.md) traffic analysis:
+The Wallarm connector for Gloo Gateway supports only [synchronous](overview.md#how-it-works) traffic analysis:
 
 ![Gloo with synchronous traffic flow to the Wallarm Node](../../images/waf-installation/gateways/gloo/traffic-flow-sync.png)
 
@@ -204,4 +204,4 @@ To test the functionality of the deployed filter, follow these steps:
 
     ![Attacks in the interface][attacks-in-ui-image]
 
-    If the Wallarm node mode is set to [blocking][filtration-modes-docs] and the traffic flows in-line, the request will also be blocked.
+    If the Wallarm node mode is set to [blocking][filtration-modes-docs], the request will also be blocked.

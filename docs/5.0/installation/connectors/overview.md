@@ -9,9 +9,12 @@ Wallarm's connector solution integrates with third-party platforms, such as API 
 * The **Wallarm node**, hosted either by [Wallarm](../security-edge/se-connector.md) or the client, performs traffic analysis and security checks.
 * A **Wallarm-provided code bundle or policy** which is injected into the third-party platform to route traffic for analysis to the Wallarm node.
 
-With connectors, traffic can be analyzed either [in-line](../inline/overview.md) or [out-of-band](../oob/overview.md):
+A connector is never an [in-line](../inline/overview.md) deployment: the Wallarm node is not in the traffic path. The Wallarm code or policy on the platform sends requests to the node in one of two traffic analysis modes:
 
-=== "In-line traffic flow"
+* **Synchronous**: the platform sends each request to the node and waits for its verdict before it passes the request on. If the node is in the [blocking mode](../../admin-en/configure-wallarm-mode.md), the platform can block malicious requests.
+* **Asynchronous ([out-of-band](../oob/overview.md))**: the platform sends the node a copy of each request and does not wait for a reply. Requests are never blocked.
+
+=== "Synchronous traffic flow"
 
     If Wallarm is configured to [block](../../admin-en/configure-wallarm-mode.md) malicious activity:
 
@@ -25,16 +28,16 @@ Wallarm offers connectors for the following platforms:
 
 | Connector | Supported traffic flow mode | Connector hosting |
 | --- | ---- | ---- |
-| [MuleSoft Mule Gateway](mulesoft.md) | In-line | Security Edge, self-hosted |
-| [Apigee](apigee.md) | In-line |Self-hosted |
-| [Akamai EdgeWorkers](akamai-edgeworkers.md) | In-line |Self-hosted |
-| [Azion Edge](azion-edge.md) | In-line |Self-hosted |
-| [Amazon CloudFront](aws-lambda.md) | In-line, out-of-band | Security Edge, self-hosted |
-| [Cloudflare](cloudflare.md) | In-line, out-of-band | Security Edge, self-hosted |
-| [Kong Ingress Controller](kong-api-gateway.md) | In-line | Self-hosted |
+| [MuleSoft Mule Gateway](mulesoft.md) | Synchronous | Security Edge, self-hosted |
+| [Apigee](apigee.md) | Synchronous |Self-hosted |
+| [Akamai EdgeWorkers](akamai-edgeworkers.md) | Synchronous |Self-hosted |
+| [Azion Edge](azion-edge.md) | Synchronous |Self-hosted |
+| [Amazon CloudFront](aws-lambda.md) | Synchronous, out-of-band | Security Edge, self-hosted |
+| [Cloudflare](cloudflare.md) | Synchronous, out-of-band | Security Edge, self-hosted |
+| [Kong Ingress Controller](kong-api-gateway.md) | Synchronous | Self-hosted |
 | [Istio Ingress](istio.md) | Out-of-band | Self-hosted |
-| [Broadcom Layer7 API Gateways](layer7-api-gateway.md) | In-line | Self-hosted |
-| [Fastly](fastly.md) | In-line, out-of-band | Security Edge, self-hosted |
-| [IBM DataPower](ibm-api-connect.md) | In-line | Security Edge, self-hosted |
+| [Broadcom Layer7 API Gateways](layer7-api-gateway.md) | Synchronous | Self-hosted |
+| [Fastly](fastly.md) | Synchronous, out-of-band | Security Edge, self-hosted |
+| [IBM DataPower](ibm-api-connect.md) | Synchronous | Security Edge, self-hosted |
 
 If you couldn't find the connector you are looking for, please feel free to contact our [Sales team](mailto:sales@wallarm.com) to discuss your requirements and explore potential solutions.

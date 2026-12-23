@@ -12,7 +12,8 @@ For the exact version added in a specific release, see the [NGINX Node changelog
 
 | Node version   | NGINX stable      | NGINX mainline    | NGINX Plus    |
 |----------------|-------------------|-------------------|---------------|
-| 7.1.10 and above| 1.30.8 and below  | 1.31.10 and below | R37 and below |
+| 7.1.13 and above| 1.30.9 and below  | 1.31.11 and below | R37 and below |
+| 7.1.10–7.1.12  | 1.30.8 and below  | 1.31.10 and below | R37 and below |
 | 7.1.8–7.1.9    | 1.30.7 and below  | 1.31.9 and below  | R37 and below |
 | 7.1.5–7.1.7    | 1.30.6 and below  | 1.31.8 and below  | R37 and below |
 | 7.1.4          | 1.30.5 and below  | 1.31.6 and below  | R37 and below |
@@ -23,6 +24,8 @@ For the exact version added in a specific release, see the [NGINX Node changelog
 
 | Node version   | NGINX stable      | NGINX mainline    | NGINX Plus    |
 |----------------|-------------------|-------------------|---------------|
+| 6.13.10 and above| 1.30.9 and below | 1.31.11 and below | R37 and below |
+| 6.13.8–6.13.9  | 1.30.8 and below  | 1.31.10 and below | R37 and below |
 | 6.13.6–6.13.7  | 1.30.7 and below  | 1.31.9 and below  | R37 and below |
 | 6.13.3–6.13.5  | 1.30.6 and below  | 1.31.8 and below  | R37 and below |
 | 6.13.2         | 1.30.5 and below  | 1.31.6 and below  | R37 and below |

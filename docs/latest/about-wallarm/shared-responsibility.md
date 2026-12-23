@@ -27,6 +27,8 @@ In this deployment form, both Wallarm filtering nodes and Wallarm Cloud componen
 * Providing you with a copy of the latest Wallarm SOC 2 Type II audit report if requested.
 * Developing, and if necessary, implementing a business continuity and disaster recovery plan (BCDRP) that will aid in the continuation of services provided by Wallarm.
 
+For where Security Edge processes and stores your data and who can access it, see [Data Privacy in Wallarm](data-privacy.md#security-edge).
+
 **Client responsibilities**
 
 * Practicing removal of user accounts for any users who have been terminated and were previously involved in any material functions or activities associated with Wallarm’s services.
@@ -68,9 +70,6 @@ See [Control over Export to Cloud](../admin-en/export-to-cloud.md) for details.
 
 ## Client data storage in Cloud
 
-Any data sent from filtering nodes is stored in the Wallarm Cloud, fully managed by Wallarm:
+Any data sent from filtering nodes is stored in the Wallarm Cloud, fully managed by Wallarm. The Wallarm Cloud runs in the EU or the US, depending on where you sign up.
 
-* Request and attack data are stored in a PostgreSQL database, with related content persisted in Google Cloud Storage (S3-compatible) and cached in Redis for performance. No third-party services outside Google Cloud are used.
-* All storage is hosted on Google Cloud Platform as part of Wallarm’s secure infrastructure.
-* GCP complies with GDPR and other international data protection standards, ensuring data security and privacy.
-* Wallarm supports deployments in multiple [regions](overview.md#cloud) (US and EU) to keep data within preferred jurisdictions.
+For where each Wallarm product stores your data, which service providers Wallarm uses, and which privacy laws apply, see [Data Privacy in Wallarm](data-privacy.md).

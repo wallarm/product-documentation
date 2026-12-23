@@ -11,7 +11,7 @@ Broadcom's [Layer7 API Gateways](https://www.broadcom.com/products/software/api-
 
 To use Wallarm as a connector for Broadcom Layer7 API Gateway, you need to **deploy the Wallarm Node externally** and **configure Wallarm policies on the gateway** to route traffic to the Wallarm Node for analysis.
 
-The Broadcom connector supports only [in-line](../inline/overview.md) traffic flow.
+The Broadcom connector supports only [synchronous](overview.md#how-it-works) traffic flow.
 
 <!-- The Wallarm policy for Layer7 API Gateways supports the [out-of-band](../oob/overview.md) mode. Diagram below shows the traffic flow for APIs on the Layer7 API Gateways with Wallarm policy applied.
 

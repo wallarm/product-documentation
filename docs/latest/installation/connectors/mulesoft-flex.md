@@ -16,7 +16,7 @@ This guide describes how to secure your Mule and non-Mule APIs managed by [MuleS
 
 To use Wallarm as a connector for Flex Gateway, you need to **deploy the Wallarm node externally** and **apply the Wallarm-provided policy in MuleSoft** to route traffic to the Wallarm node for analysis.
 
-The Wallarm connector for Flex Gateway supports both [synchronous (in-line)](../inline/overview.md) and [asynchronous (out‑of‑band)](../oob/overview.md) traffic analysis:
+The Wallarm connector for Flex Gateway supports both [synchronous](overview.md#how-it-works) and [asynchronous (out‑of‑band)](../oob/overview.md) traffic analysis:
 
 === "Synchronous traffic flow"
     ![MuleSoft with Wallarm policy](../../images/waf-installation/gateways/mulesoft/traffic-flow-flex-gateway-inline.png)
@@ -150,7 +150,7 @@ To test the functionality of the deployed policy, follow these steps:
     
     ![Attacks in the interface][attacks-in-ui-image]
 
-    If the Wallarm node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md) and the traffic flows in-line, the request will also be blocked.
+    If the Wallarm node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md) and the connector analyzes traffic synchronously, the request will also be blocked.
 
 ## Troubleshooting
 

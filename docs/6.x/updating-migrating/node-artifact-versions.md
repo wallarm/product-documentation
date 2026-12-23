@@ -21,6 +21,28 @@ new loggin variable wallarm_block_reason
 new attack types in logging variables and search bars?
 -->
 
+### 6.13.12 (2026-12-17)
+
+* Minor improvements to NGINX patch handling
+
+### 6.13.11 (2026-12-16)
+
+* No changes for this artifact
+
+### 6.13.10 (2026-12-15)
+
+* Added support for NGINX stable 1.30.9
+* Added support for NGINX mainline 1.31.11
+* Made optional the export of [`overlimit_res`](../user-guides/rules/configure-overlimit-res-detection.md) attack hits without other attacks in the request body
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-137663](https://nvd.nist.gov/vuln/detail/CVE-2026-137663)
+    * [CVE-2026-141128](https://nvd.nist.gov/vuln/detail/CVE-2026-141128)
+    * [CVE-2026-141132](https://nvd.nist.gov/vuln/detail/CVE-2026-141132)
+    * [CVE-2026-141133](https://nvd.nist.gov/vuln/detail/CVE-2026-141133)
+    * [CVE-2026-141135](https://nvd.nist.gov/vuln/detail/CVE-2026-141135)
+    * [CVE-2026-141138](https://nvd.nist.gov/vuln/detail/CVE-2026-141138)
+
 ### 6.13.9 (2026-11-30)
 
 * No changes for this artifact
@@ -395,6 +417,35 @@ To mitigate the risk of the NGINX vulnerabilities [CVE-2026-42945](https://nvd.n
 ## Helm chart for Wallarm NGINX Ingress controller
 
 [How to upgrade](ingress-controller.md)
+
+### 6.13.12 (2026-12-17)
+
+* Minor improvements to NGINX patch handling
+
+### 6.13.11 (2026-12-16)
+
+* No changes for this artifact
+
+### 6.13.10 (2026-12-15)
+
+* Backported fixes for NGINX security vulnerabilities to the bundled NGINX 1.27.1
+* Made optional the export of [`overlimit_res`](../user-guides/rules/configure-overlimit-res-detection.md) attack hits without other attacks in the request body
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-137663](https://nvd.nist.gov/vuln/detail/CVE-2026-137663)
+    * [CVE-2026-141128](https://nvd.nist.gov/vuln/detail/CVE-2026-141128)
+    * [CVE-2026-141132](https://nvd.nist.gov/vuln/detail/CVE-2026-141132)
+    * [CVE-2026-141133](https://nvd.nist.gov/vuln/detail/CVE-2026-141133)
+    * [CVE-2026-141135](https://nvd.nist.gov/vuln/detail/CVE-2026-141135)
+    * [CVE-2026-141138](https://nvd.nist.gov/vuln/detail/CVE-2026-141138)
+    * [CVE-2026-107493](https://nvd.nist.gov/vuln/detail/CVE-2026-107493)
+    * [CVE-2026-107494](https://nvd.nist.gov/vuln/detail/CVE-2026-107494)
+    * [CVE-2026-120666](https://nvd.nist.gov/vuln/detail/CVE-2026-120666)
+    * [CVE-2026-121482](https://nvd.nist.gov/vuln/detail/CVE-2026-121482)
+    * [CVE-2026-124709](https://nvd.nist.gov/vuln/detail/CVE-2026-124709)
+    * [CVE-2026-84785](https://nvd.nist.gov/vuln/detail/CVE-2026-84785)
+    * [CVE-2026-84786](https://nvd.nist.gov/vuln/detail/CVE-2026-84786)
+    * [CVE-2026-85280](https://nvd.nist.gov/vuln/detail/CVE-2026-85280)
 
 ### 6.13.9 (2026-11-30)
 
@@ -815,6 +866,35 @@ To mitigate the risk of the NGINX vulnerabilities [CVE-2026-42945](https://nvd.n
 
 [How to upgrade](sidecar-proxy.md)
 
+### 6.13.12 (2026-12-17)
+
+* Minor improvements to NGINX patch handling
+
+### 6.13.11 (2026-12-16)
+
+* No changes for this artifact
+
+### 6.13.10 (2026-12-15)
+
+* Added support for NGINX stable 1.30.9
+* Made optional the export of [`overlimit_res`](../user-guides/rules/configure-overlimit-res-detection.md) attack hits without other attacks in the request body
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-137663](https://nvd.nist.gov/vuln/detail/CVE-2026-137663)
+    * [CVE-2026-141128](https://nvd.nist.gov/vuln/detail/CVE-2026-141128)
+    * [CVE-2026-141132](https://nvd.nist.gov/vuln/detail/CVE-2026-141132)
+    * [CVE-2026-141133](https://nvd.nist.gov/vuln/detail/CVE-2026-141133)
+    * [CVE-2026-141135](https://nvd.nist.gov/vuln/detail/CVE-2026-141135)
+    * [CVE-2026-141138](https://nvd.nist.gov/vuln/detail/CVE-2026-141138)
+    * [CVE-2026-107493](https://nvd.nist.gov/vuln/detail/CVE-2026-107493)
+    * [CVE-2026-107494](https://nvd.nist.gov/vuln/detail/CVE-2026-107494)
+    * [CVE-2026-120666](https://nvd.nist.gov/vuln/detail/CVE-2026-120666)
+    * [CVE-2026-121482](https://nvd.nist.gov/vuln/detail/CVE-2026-121482)
+    * [CVE-2026-124709](https://nvd.nist.gov/vuln/detail/CVE-2026-124709)
+    * [CVE-2026-84785](https://nvd.nist.gov/vuln/detail/CVE-2026-84785)
+    * [CVE-2026-84786](https://nvd.nist.gov/vuln/detail/CVE-2026-84786)
+    * [CVE-2026-140044](https://nvd.nist.gov/vuln/detail/CVE-2026-140044)
+
 ### 6.13.9 (2026-11-30)
 
 * Fixed security vulnerabilities:
@@ -1187,6 +1267,34 @@ To mitigate the risk of the NGINX vulnerabilities [CVE-2026-42945](https://nvd.n
 ## NGINX-based Docker image
 
 [How to upgrade](docker-container.md)
+
+### 6.13.12 (2026-12-17)
+
+* Minor improvements to NGINX patch handling
+
+### 6.13.11 (2026-12-16)
+
+* Fixed the Docker image failing to start NGINX with a `Permission denied` error when run under numeric user ID 101, a regression since 6.13.10
+
+### 6.13.10 (2026-12-15)
+
+* Added support for NGINX stable 1.30.9
+* Made optional the export of [`overlimit_res`](../user-guides/rules/configure-overlimit-res-detection.md) attack hits without other attacks in the request body
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-137663](https://nvd.nist.gov/vuln/detail/CVE-2026-137663)
+    * [CVE-2026-141128](https://nvd.nist.gov/vuln/detail/CVE-2026-141128)
+    * [CVE-2026-141132](https://nvd.nist.gov/vuln/detail/CVE-2026-141132)
+    * [CVE-2026-141133](https://nvd.nist.gov/vuln/detail/CVE-2026-141133)
+    * [CVE-2026-141135](https://nvd.nist.gov/vuln/detail/CVE-2026-141135)
+    * [CVE-2026-141138](https://nvd.nist.gov/vuln/detail/CVE-2026-141138)
+    * [CVE-2026-107493](https://nvd.nist.gov/vuln/detail/CVE-2026-107493)
+    * [CVE-2026-107494](https://nvd.nist.gov/vuln/detail/CVE-2026-107494)
+    * [CVE-2026-120666](https://nvd.nist.gov/vuln/detail/CVE-2026-120666)
+    * [CVE-2026-121482](https://nvd.nist.gov/vuln/detail/CVE-2026-121482)
+    * [CVE-2026-124709](https://nvd.nist.gov/vuln/detail/CVE-2026-124709)
+    * [CVE-2026-84785](https://nvd.nist.gov/vuln/detail/CVE-2026-84785)
+    * [CVE-2026-84786](https://nvd.nist.gov/vuln/detail/CVE-2026-84786)
 
 ### 6.13.9 (2026-11-30)
 
@@ -1577,6 +1685,27 @@ To mitigate the risk of the NGINX vulnerabilities [CVE-2026-42945](https://nvd.n
 ## Amazon Machine Image (AMI)
 
 [How to upgrade](cloud-image.md)
+
+### 6.13.12 (2026-12-17)
+
+* Minor improvements to NGINX patch handling
+
+### 6.13.11 (2026-12-16)
+
+* No changes for this artifact
+
+### 6.13.10 (2026-12-15)
+
+* Added support for NGINX stable 1.30.9
+* Made optional the export of [`overlimit_res`](../user-guides/rules/configure-overlimit-res-detection.md) attack hits without other attacks in the request body
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-137663](https://nvd.nist.gov/vuln/detail/CVE-2026-137663)
+    * [CVE-2026-141128](https://nvd.nist.gov/vuln/detail/CVE-2026-141128)
+    * [CVE-2026-141132](https://nvd.nist.gov/vuln/detail/CVE-2026-141132)
+    * [CVE-2026-141133](https://nvd.nist.gov/vuln/detail/CVE-2026-141133)
+    * [CVE-2026-141135](https://nvd.nist.gov/vuln/detail/CVE-2026-141135)
+    * [CVE-2026-141138](https://nvd.nist.gov/vuln/detail/CVE-2026-141138)
 
 ### 6.13.8 (2026-11-25)
 

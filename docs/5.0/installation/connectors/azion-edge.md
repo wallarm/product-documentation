@@ -38,9 +38,9 @@ To secure APIs on Azion Edge with Wallarm, follow these steps:
 
 ### 1. Deploy a Wallarm node
 
-When utilizing Wallarm on Azion Edge, the traffic flow is [in-line](../inline/overview.md).
+With Azion Edge, traffic analysis is [synchronous](overview.md#how-it-works): the Wallarm function sends each request to the node and waits for its verdict.
 
-1. Choose one of the [supported Wallarm node deployment solutions or artifacts](../supported-deployment-options.md#in-line) for in-line deployment and follow the provided deployment instructions.
+1. Choose one of the [supported Wallarm node deployment solutions or artifacts](../supported-deployment-options.md#in-line) and follow the provided deployment instructions.
 1. Configure the deployed node using the following template:
 
     ```

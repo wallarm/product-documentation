@@ -16,7 +16,7 @@ This guide describes how to secure your Mule APIs managed by [Mule Gateway](http
 
 To use Wallarm as a connector for Mule Gateway, you need to **deploy the Wallarm node externally** and **apply the Wallarm-provided policy in MuleSoft** to route traffic to the Wallarm node for analysis.
 
-The Wallarm connector for Mule Gateway supports only [in-line](../inline/overview.md) traffic analysis:
+The Wallarm connector for Mule Gateway supports only [synchronous](overview.md#how-it-works) traffic analysis:
 
 ![MuleSoft with Wallarm policy](../../images/waf-installation/gateways/mulesoft/traffic-flow-mule-gateway-inline.png)
 
@@ -193,7 +193,7 @@ To test the functionality of the deployed policy, follow these steps:
     
     ![Attacks in the interface][attacks-in-ui-image]
 
-    If the Wallarm node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md) and the traffic flows in-line, the request will also be blocked.
+    If the Wallarm node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md), the request will also be blocked.
 
 ## Troubleshooting
 
