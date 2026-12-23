@@ -11,7 +11,7 @@ hide:
 
 # Fastly for wizard
 
-The Wallarm Edge node can be connected to Fastly running your APIs in either [synchronous](../inline/overview.md) or [asynchronous](../oob/overview.md) mode - without blocking any requests.
+The Wallarm Edge node can be connected to Fastly running your APIs in either [synchronous](overview.md#how-it-works) or [asynchronous](../oob/overview.md) mode - without blocking any requests.
 
 Follow the steps below to set up the connection.
 
@@ -56,7 +56,7 @@ Create the `wallarm_config` config defining Wallarm-specific settings:
 
     * `WALLARM_BACKEND`: Host name for the Wallarm Node instance specified in Compute service settings.
     * `ORIGIN_BACKEND`: Host name for the backend specified in Compute service settings.
-    * `WALLARM_MODE_ASYNC`: Enables traffic [copy](../oob/overview.md) analysis without affecting the original flow (`true`) or inline analysis (`false`, default).
+    * `WALLARM_MODE_ASYNC`: Enables traffic [copy](../oob/overview.md) analysis without affecting the original flow (`true`) or synchronous analysis (`false`, default).
 
     [More parameters](fastly.md#configuration-options)
 1. **Link** the config store to the Wallarm Compute service.

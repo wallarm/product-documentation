@@ -9,7 +9,7 @@
 
 To secure APIs managed by [Kong Ingress Controller](https://docs.konghq.com/kubernetes-ingress-controller/latest/), Wallarm provides a connector that integrates seamlessly into your Kubernetes environment. By deploying the Wallarm filtering node and connecting it to Kong via a custom Lua plugin, incoming traffic is analyzed in real-time, allowing Wallarm to mitigate malicious requests before they reach your services.
 
-The Wallarm connector for Kong Ingress Controller supports only [in-line](../inline/overview.md) mode:
+The Wallarm connector for Kong Ingress Controller supports only [synchronous](overview.md#how-it-works) mode:
 
 ![Kong with Wallarm plugin](../../images/waf-installation/gateways/kong/traffic-flow-inline.png)
 

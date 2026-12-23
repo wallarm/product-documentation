@@ -6,9 +6,9 @@
 
 To secure APIs managed by [Traefik](https://doc.traefik.io/traefik/), Wallarm provides a connector implemented as an in-process Traefik middleware plugin. The plugin routes ingress traffic through a [Wallarm Native Node](../native-node/helm-chart.md) for real-time API attack detection, without sidecars, DaemonSets, or traffic mirroring infrastructure. One shared Node deployment serves every Traefik replica in the cluster.
 
-The connector supports both [synchronous (in-line)](../inline/overview.md) and [asynchronous (out-of-band)](../oob/overview.md) traffic analysis, selected with the `mode` value:
+The connector supports both [synchronous](overview.md#how-it-works) and [asynchronous (out-of-band)](../oob/overview.md) traffic analysis, selected with the `mode` value:
 
-* `block` (default) — the Node verdict is enforced in-line. The `403` response is returned to the client before the request reaches your service.
+* `block` (default) — the plugin waits for the Node verdict and enforces it. The `403` response is returned to the client before the request reaches your service.
 * `oob` — a copy of each request is sent to the Node asynchronously. Traffic latency is unaffected, and attacks appear in Wallarm Console.
 
 === "Synchronous traffic flow"
@@ -77,7 +77,7 @@ helm install wallarm-traefik-connector ./charts/wallarm-traefik-connector \
   --set mode=block
 ```
 
-Set `mode` to `block` to enforce Node verdicts in-line, or to `oob` for out-of-band analysis.
+Set `mode` to `block` to wait for Node verdicts and enforce them, or to `oob` for out-of-band analysis.
 
 ### 4. Load the plugin into Traefik
 
@@ -121,7 +121,7 @@ In the connector chart values, you can customize the following optional paramete
 | Parameter | Description | Default |
 | --------- | ----------- | ------- |
 | `nodeURL` | Address of the Wallarm Native Node `connector-server` endpoint. | `http://native-processing.wallarm-node.svc.cluster.local:5000` |
-| `mode` | Traffic analysis mode: `block` to enforce the Node verdict in-line, or `oob` to send a copy of each request asynchronously. | `block` |
+| `mode` | Traffic analysis mode: `block` to wait for the Node verdict and enforce it, or `oob` to send a copy of each request asynchronously. | `block` |
 | `timeoutMs` | The maximum time (in milliseconds) the plugin waits for a response from the Wallarm Node. | `1000` |
 | `failOpen` | Whether to let the request through when the Node does not answer within `timeoutMs`. When `false`, the request is rejected instead. | `true` |
 | `maxBodyBytes` | The maximum size (in bytes) of the request body sent to the Node for analysis. | `1048576` (1 MiB) |
