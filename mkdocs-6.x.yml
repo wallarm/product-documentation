@@ -24,6 +24,7 @@ nav:
     - Getting Started:
       - Platform Overview: about-wallarm/overview.md
       - Quick Start: quickstart/getting-started.md
+      - Free Trial: quickstart/free-trial.md
 
     - Video Guides:
       - Platform Overview: demo-videos/platform-overview.md

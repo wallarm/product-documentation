@@ -8,50 +8,52 @@
 
 **WAAP + Advanced API Security**. This bundle enhances general WAAP capabilities with comprehensive API Security tools to cover all OWASP API Top-10 threats.
 
-| Feature | WAAP | WAAP + API Security |
-| ------- | ----------------- | --------------------- |
-| **Real-time protection** | | |
-| [DDoS protection (L7)](../admin-en/configuration-guides/protecting-against-ddos.md) | Yes | Yes |
-| [Geo/source filtering](../user-guides/ip-lists/overview.md) | Yes | Yes |
-| [IP reputation feeds](../user-guides/ip-lists/overview.md#malicious-ip-feeds) | Yes | Yes |
-| [Attack stamps (SQLi, XSS, SSRF, etc.)](../attacks-vulns-list.md#attack-types) | Yes | Yes |
-| [Customer defined signatures](../user-guides/rules/regex-rule.md) | Yes | Yes |
-| [Virtual patching](../user-guides/rules/vpatch-rule.md) | Yes | Yes |
-| [Brute force protection](../admin-en/configuration-guides/protecting-against-bruteforce.md) | Yes | Yes |
-| [Forced browsing protection](../admin-en/configuration-guides/protecting-against-forcedbrowsing.md) | Yes | Yes |
-| [Distributed rate limiting](../user-guides/rules/rate-limiting.md) | Yes | Yes |
-| [BOLA protection](../admin-en/configuration-guides/protecting-against-bola-trigger.md) | Manual triggers | Mitigation control |
-| [API Abuse Prevention (bot management)](../api-abuse-prevention/overview.md) | No | Yes |
-| [Credential Stuffing Detection](../about-wallarm/credential-stuffing.md) | No | Yes |
-| [API Specification Enforcement](../api-specification-enforcement/overview.md) | No | Yes |
-| [GraphQL security policies](../api-protection/graphql-rule.md) | No | Yes |
-| [Enumeration attack protection](../api-protection/enumeration-attack-protection.md) | No | Yes |
-| [Mitigation controls](../about-wallarm/mitigation-controls-overview.md) | No | Yes |
-| [MCP mitigation controls](../agentic-ai/mcp-mitigation-controls.md) | No | Yes |
-| **API protocol support** | | |
-| Legacy (SOAP, XML-RPC, WebDAV, WebForm) | Yes | Yes |
-| Mainstream (REST, GraphQL) | Yes | Yes |
-| Modern and streaming (gRPC, WebSocket) | Yes | Yes |
-| **Security posture** | | |
-| [API Attack Surface Management (AASM)](../api-attack-surface/overview.md) | No | Yes |
-| [Vulnerability assessment](../user-guides/vulnerabilities.md) | Yes | Yes |
-| [API Sessions](../api-sessions/overview.md) | No | Yes |
-| [MCP Sessions](../api-sessions/mcp-sessions.md) | No | Yes |
-| [API Discovery](../api-discovery/overview.md) | No | Yes |
-| [MCP server discovery](../api-discovery/exploring.md#mcp-servers) | No | Yes |
-| [Sensitive data detection](../api-discovery/overview.md#sensitive-data-detection) | No | Yes |
-| [Rogue API Detection (shadow, zombie)](../api-discovery/rogue-api.md) | No | Yes |
-| [BI Dashboards](../user-guides/dashboards/bi-dashboards.md) | No | Yes |
-| **Additional options** | | |
-| [Self-hosted Node deployment](../installation/supported-deployment-options.md) | All | All |
-| [Security Edge](../installation/security-edge/overview.md) | No | No |
-| [Integrations](../user-guides/settings/integrations/integrations-intro.md) | All | All |
-| [Number of users](../user-guides/settings/users.md) | Unlimited | Unlimited |
-| [SSO authentication](../admin-en/configuration-guides/sso/intro.md) | Yes | Yes |
-| [Role-based access control (RBAC)](../user-guides/settings/users.md#user-roles) | Yes | Yes |
-| [Multi-tenant](../installation/multi-tenant/overview.md) | Yes (by request) | Yes (by request) |
-| Period of event storage | 6 months | 6 months |
-| Support | Standard/<br>Advanced/<br>Platinum | Standard/<br>Advanced/<br>Platinum |
+**Free Trial**. Every new account starts with a [free trial](../quickstart/free-trial.md): 30 days or 500,000 requests, whichever comes first, counted from the first request to a Wallarm Node. The trial includes the features listed in the **Free Trial** column.
+
+| Feature | WAAP | WAAP + API Security | Free Trial |
+| ------- | ----------------- | --------------------- | ---------- |
+| **Real-time protection** | | |  |
+| [DDoS protection (L7)](../admin-en/configuration-guides/protecting-against-ddos.md) | Yes | Yes | Yes |
+| [Geo/source filtering](../user-guides/ip-lists/overview.md) | Yes | Yes | Yes |
+| [IP reputation feeds](../user-guides/ip-lists/overview.md#malicious-ip-feeds) | Yes | Yes | Yes |
+| [Attack stamps (SQLi, XSS, SSRF, etc.)](../attacks-vulns-list.md#attack-types) | Yes | Yes | Yes |
+| [Customer defined signatures](../user-guides/rules/regex-rule.md) | Yes | Yes | Yes |
+| [Virtual patching](../user-guides/rules/vpatch-rule.md) | Yes | Yes | Yes |
+| [Brute force protection](../admin-en/configuration-guides/protecting-against-bruteforce.md) | Yes | Yes | Yes |
+| [Forced browsing protection](../admin-en/configuration-guides/protecting-against-forcedbrowsing.md) | Yes | Yes | Yes |
+| [Distributed rate limiting](../user-guides/rules/rate-limiting.md) | Yes | Yes | Yes |
+| [BOLA protection](../admin-en/configuration-guides/protecting-against-bola-trigger.md) | Manual triggers | Mitigation control | Mitigation control |
+| [API Abuse Prevention (bot management)](../api-abuse-prevention/overview.md) | No | Yes | No |
+| [Credential Stuffing Detection](../about-wallarm/credential-stuffing.md) | No | Yes | Yes |
+| [API Specification Enforcement](../api-specification-enforcement/overview.md) | No | Yes | Yes |
+| [GraphQL security policies](../api-protection/graphql-rule.md) | No | Yes | Yes |
+| [Enumeration attack protection](../api-protection/enumeration-attack-protection.md) | No | Yes | Yes |
+| [Mitigation controls](../about-wallarm/mitigation-controls-overview.md) | No | Yes | Yes |
+| [MCP mitigation controls](../agentic-ai/mcp-mitigation-controls.md) | No | Yes | Yes |
+| **API protocol support** | | | |
+| Legacy (SOAP, XML-RPC, WebDAV, WebForm) | Yes | Yes | Yes |
+| Mainstream (REST, GraphQL) | Yes | Yes | Yes |
+| Modern and streaming (gRPC, WebSocket) | Yes | Yes | Yes |
+| **Security posture** | | | |
+| [API Attack Surface Management (AASM)](../api-attack-surface/overview.md) | No | Yes | Yes, if enabled at sign-up |
+| [Vulnerability assessment](../user-guides/vulnerabilities.md) | Yes | Yes | Yes |
+| [API Sessions](../api-sessions/overview.md) | No | Yes | Yes |
+| [MCP Sessions](../api-sessions/mcp-sessions.md) | No | Yes | Yes |
+| [API Discovery](../api-discovery/overview.md) | No | Yes | Yes |
+| [MCP server discovery](../api-discovery/exploring.md#mcp-servers) | No | Yes | Yes |
+| [Sensitive data detection](../api-discovery/overview.md#sensitive-data-detection) | No | Yes | Yes |
+| [Rogue API Detection (shadow, zombie)](../api-discovery/rogue-api.md) | No | Yes | Yes |
+| [BI Dashboards](../user-guides/dashboards/bi-dashboards.md) | No | Yes | Yes |
+| **Additional options** | | | |
+| [Self-hosted Node deployment](../installation/supported-deployment-options.md) | All | All | All |
+| [Security Edge](../installation/security-edge/overview.md) | No | No | Yes (1 region) |
+| [Integrations](../user-guides/settings/integrations/integrations-intro.md) | All | All | All |
+| [Number of users](../user-guides/settings/users.md) | Unlimited | Unlimited | Unlimited, from the sign-up email domain |
+| [SSO authentication](../admin-en/configuration-guides/sso/intro.md) | Yes | Yes | Yes |
+| [Role-based access control (RBAC)](../user-guides/settings/users.md#user-roles) | Yes | Yes | Yes |
+| [Multi-tenant](../installation/multi-tenant/overview.md) | Yes (by request) | Yes (by request) | No |
+| Period of event storage | 6 months | 6 months | 3 months |
+| Support | Standard/<br>Advanced/<br>Platinum | Standard/<br>Advanced/<br>Platinum | Self-support |
 
 To activate the subscription plan, contact [sales@wallarm.com](mailto:sales@wallarm.com).
 
