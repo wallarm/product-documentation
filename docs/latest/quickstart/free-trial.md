@@ -60,13 +60,13 @@ The trial supports the following platforms. Amazon API Gateway and eBPF in Kuber
 | [eBPF in Kubernetes](../installation/oob/ebpf/deployment.md) (API Discovery only) | No | Yes |
 | [TCP traffic mirror](../installation/oob/tcp-traffic-mirror/deployment.md) | No | Yes |
 
-With **Hosted by Wallarm: Security Edge**, Wallarm hosts the Node in AWS, in the region you pick, as a [Security Edge connector](../installation/security-edge/se-connector.md). You only change your platform: download the Wallarm code for it and install that code. With **Self-hosted: your infrastructure**, you install the Node, yourself or with an AI agent that has access to that machine or cluster.
+With **Hosted by Wallarm: Security Edge**, Wallarm hosts the Node in AWS, in the region that serves your Wallarm Cloud, as a [Security Edge connector](../installation/security-edge/se-connector.md). You only change your platform: download the Wallarm code for it and install that code. With **Self-hosted: your infrastructure**, you install the Node, yourself or with an AI agent that has access to that machine or cluster.
 
 ### Inline
 
 In an inline setup, the Wallarm Node sits in front of your application and every request passes through it. This is the setup that can block attacks once you switch the Node to blocking mode. You choose where the Node runs:
 
-* **Hosted by Wallarm: Security Edge**: your host's DNS points at [Security Edge Inline](../installation/security-edge/inline/overview.md), where Wallarm hosts the Node in AWS, in the region you pick. You need two DNS records for your domain, added by you or by whoever manages its DNS, and a host whose servers are reachable from the internet.
+* **Hosted by Wallarm: Security Edge**: your host's DNS points at [Security Edge Inline](../installation/security-edge/inline/overview.md), where Wallarm hosts the Node in AWS, in the region that serves your Wallarm Cloud. You need two DNS records for your domain, added by you or by whoever manages its DNS, and a host whose servers are reachable from the internet.
 * **Self-hosted: your infrastructure**: the Node runs on [Docker](../admin-en/installation-docker-en.md), [Linux](../installation/nginx/all-in-one.md), or [Kubernetes](../admin-en/installation-kubernetes-en.md). You need a machine or cluster that can reach your application.
 
 !!! warning "Point DNS back before the trial ends"
