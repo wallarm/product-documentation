@@ -11,10 +11,11 @@
 | NGINX Node | Wallarm Node integrated with NGINX (included in installation package) | | Nginx Node |
 | Security Edge | Wallarm-managed deployment — no self-hosting required | Edge Node, Security Edge Node | |
 | Self-Hosted Node | Node deployed in customer's own infrastructure (Hybrid or On-Premise) | self-hosted Wallarm Node | |
-| in-line | Deployment where traffic passes through Node instances before reaching API | in-line deployment, in-line solution | |
+| in-line | Deployment where traffic passes through Node instances before reaching API. A connector is never in-line, whether it blocks or not: see **synchronous** | in-line deployment, in-line solution | in-line, inline (for a connector) |
 | Out-of-Band (OOB) | Deployment where traffic is mirrored to Node for inspection, not affecting primary data path | OOB deployment, OOB solution | out-of-band (lowercase) |
 | origin | Backend server where Node forwards filtered traffic (Security Edge context) | | |
 | connector | Two-component solution: platform-specific code bundle on third-party service + external Wallarm Node | Wallarm's connector solution | |
+| synchronous | Connector traffic analysis mode: the platform sends each request to the Node and waits for its verdict, so the Node can block attacks. The other connector mode is asynchronous (Out-of-Band) | synchronous mode, synchronous analysis | in-line, inline (for a connector) |
 | Wallarm Cloud | Cloud component storing attack data, traffic rules, vulnerability data. Two instances: EU Cloud, US Cloud | Cloud | Wallarm cloud (lowercase c) |
 | Wallarm Console | Web interface of Wallarm Cloud. EU: https://my.wallarm.com/ US: https://us1.my.wallarm.com/ | | Wallarm console (lowercase c), Wallarm portal, Wallarm Account, Wallarm UI |
 | Wallarm's component | Relatively independent functional block with parts in Cloud, Node, and/or extra artifacts | component, module | Better to avoid "component"/"module" — say "API Discovery" not "API Discovery module" |

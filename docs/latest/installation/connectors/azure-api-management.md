@@ -21,7 +21,7 @@ To use Wallarm as a connector for Azure APIM, you need to **deploy the Wallarm N
 The Wallarm connector for Azure APIM supports the **synchronous** and **asynchronous** traffic analysis:
 
 === "Synchronous traffic analysis"
-    In [synchronous (inline)](../inline/overview.md) mode, the policy intercepts requests and sends them to the Wallarm Node for inspection. Based on the Node's [filtration mode](../../admin-en/configure-wallarm-mode.md), malicious requests may be blocked with `403`, providing real-time threat mitigation.
+    In [synchronous](overview.md#how-it-works) mode, the policy intercepts requests and sends them to the Wallarm Node for inspection. Based on the Node's [filtration mode](../../admin-en/configure-wallarm-mode.md), malicious requests may be blocked with `403`, providing real-time threat mitigation.
 
     ![Azure APIM with Wallarm policy, synchronous traffic analysis](../../images/waf-installation/gateways/azure-apim/traffic-flow-azure-apim-inline.png)
 === "Asynchronous traffic analysis"

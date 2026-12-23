@@ -16,13 +16,13 @@
 
 To use Wallarm as a Fastly connector, you need to **deploy the Wallarm Node externally** and **run a Fastly Compute service using the Wallarm-provided binaries** to route traffic to the Wallarm Node for analysis.
 
-The Fastly connector supports both [in-line](../inline/overview.md) and [out-of-band](../oob/overview.md) traffic flows.
+The Fastly connector supports both [synchronous](overview.md#how-it-works) and [out-of-band](../oob/overview.md) traffic flows.
 
-<!-- === "In-line traffic flow"
+<!-- === "Synchronous traffic flow"
 
     If Wallarm is configured to block malicious activity:
 
-    ![Fastly with Wallarm - in-line scheme](../../images/waf-installation/gateways/fastly/fastly-traffic-flow-inline.png)
+    ![Fastly with Wallarm - synchronous scheme](../../images/waf-installation/gateways/fastly/fastly-traffic-flow-inline.png)
 === "Out-of-band traffic flow"
     ![Fastly with Wallarm - out-of-band scheme](../../images/waf-installation/gateways/fastly/fastly-traffic-flow-oob.png) -->
 
@@ -126,7 +126,7 @@ Create the `wallarm_config` config defining Wallarm-specific settings:
     | --------- | ----------- | --------- |
     | `WALLARM_BACKEND` | Host name for the Wallarm Node instance specified in Compute service settings. | Yes |
     | `ORIGIN_BACKEND` | Host name for the backend specified in Compute service settings. | Yes |
-    | `WALLARM_MODE_ASYNC` | Enables traffic [copy](../oob/overview.md) analysis without affecting the original flow (`true`) or inline analysis (`false`, default). | No |
+    | `WALLARM_MODE_ASYNC` | Enables traffic [copy](../oob/overview.md) analysis without affecting the original flow (`true`) or synchronous analysis (`false`, default). | No |
 
     [More parameters](fastly.md#configuration-options)
 1. **Link** the config store to the Wallarm Compute service.
@@ -141,7 +141,7 @@ Create the `wallarm_config` config defining Wallarm-specific settings:
 
 ### 5. (Optional) Set up a custom blocking page
 
-When the Wallarm Node operates in inline mode and [blocks](../../admin-en/configure-wallarm-mode.md) attacks, it responds to malicious requests with HTTP 403 status codes. To customize the response, you can configure a custom HTML blocking page using a KV store in Fastly:
+When the connector analyzes traffic synchronously and the Wallarm Node [blocks](../../admin-en/configure-wallarm-mode.md) attacks, it responds to malicious requests with HTTP 403 status codes. To customize the response, you can configure a custom HTML blocking page using a KV store in Fastly:
 
 1. Go to **Fastly** UI → **Resources** → **KV stores** → **Create a KV store** and create a store named `wallarm`.
 1. Add a key named `block_page.html` and upload your custom HTML blocking page. This page will be returned to blocked requests.
@@ -377,7 +377,7 @@ To test the functionality of the deployed solution, follow these steps:
     
     ![Attacks in the interface][attacks-in-ui-image]
 
-    If the Wallarm Node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md) and the traffic flows in-line, the request will also be blocked.
+    If the Wallarm Node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md) and the connector analyzes traffic synchronously, the request will also be blocked.
 
 ## Configuration options
 
@@ -387,7 +387,7 @@ In the Wallarm config store, you can specify the following key-value items:
 | --------- | ----------- | --------- |
 | `WALLARM_BACKEND` | Host name for the Wallarm Node instance specified in Compute service settings. | Yes |
 | `ORIGIN_BACKEND` | Host name for the backend specified in Compute service settings. | Yes |
-| `WALLARM_MODE_ASYNC` | Enables traffic [copy](../oob/overview.md) analysis without affecting the original flow (`true`) or inline analysis (`false`, default). | No |
+| `WALLARM_MODE_ASYNC` | Enables traffic [copy](../oob/overview.md) analysis without affecting the original flow (`true`) or synchronous analysis (`false`, default). | No |
 | `WALLARM_DEBUG` | Writes debug information to tailing logs (`true`) or disables it (`false`, default). | No |
 | `WALLARM_RESPONSE_BODY_SIZE_LIMIT` | Limit for a response body size the Node can parse and analyze (in bytes). Non-numerical values like `none` (default) mean no limit. | No |
 | `ORIGIN_PASS_CACHE` | Forces pass-through behavior for requests sent to the origin backend, bypassing Fastly's caching layer (`true`). By default, the Fastly's caching layer is used (`false`). | No |
