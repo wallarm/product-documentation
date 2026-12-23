@@ -524,7 +524,7 @@ If `tcp_stream.from_interface.interface` is not set or the default value `any` i
 
 Specifies an optional [BPF (Berkeley Packet Filter)](https://biot.com/capstats/bpf.html) expression to control which packets and ports are captured.
 
-Default: `vlan and port 80`.
+Default: not set.
 
 If `tcp_stream.from_interface.filter` is not set or left empty, all packets on the selected interface are captured.
 
@@ -573,7 +573,7 @@ If `tcp_stream.from_interface.promiscuous` is not set, promiscuous mode is enabl
 
 ### tcp_stream.from_vxlan
 
-Configuration for receiving [VXLAN](https://datatracker.ietf.org/doc/html/rfc7348)-encapsulated mirrored traffic. The node listens on a UDP port and decapsulates VXLAN packets for analysis. Available [starting from version 0.24.0](../../updating-migrating/native-node/node-artifact-versions.md).
+Configuration for receiving [VXLAN](https://datatracker.ietf.org/doc/html/rfc7348)-encapsulated mirrored traffic. The node listens on a UDP port and decapsulates VXLAN packets for analysis. [AWS VPC Traffic Mirroring](https://docs.aws.amazon.com/vpc/latest/mirroring/traffic-mirroring-packet-formats.html) uses this format for network interface and Network Load Balancer targets. Available [starting from version 0.24.0](../../updating-migrating/native-node/node-artifact-versions.md).
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
@@ -584,7 +584,7 @@ Configuration for receiving [VXLAN](https://datatracker.ietf.org/doc/html/rfc734
 
 ### tcp_stream.from_geneve
 
-Configuration for receiving [GENEVE](https://datatracker.ietf.org/doc/html/rfc8926)-encapsulated mirrored traffic. The node listens on a UDP port and decapsulates GENEVE packets for analysis. Nested VXLAN inside GENEVE ([AWS VPC Traffic Mirroring](https://docs.aws.amazon.com/vpc/latest/mirroring/what-is-traffic-mirroring.html)) is decapsulated automatically. Available [starting from version 0.24.0](../../updating-migrating/native-node/node-artifact-versions.md).
+Configuration for receiving [GENEVE](https://datatracker.ietf.org/doc/html/rfc8926)-encapsulated mirrored traffic. The node listens on a UDP port and decapsulates GENEVE packets for analysis. Nested VXLAN inside GENEVE, as sent by [AWS VPC Traffic Mirroring](https://docs.aws.amazon.com/vpc/latest/mirroring/traffic-mirroring-packet-formats.html) through a Gateway Load Balancer endpoint, is decapsulated automatically. Available [starting from version 0.24.0](../../updating-migrating/native-node/node-artifact-versions.md).
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|

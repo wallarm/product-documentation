@@ -39,14 +39,16 @@ In addition to metrics, readiness and liveness endpoints are exposed at `http://
 * `http://127.0.0.1:9446/health` — liveness. Returns `200` while the node is running.
 * `http://127.0.0.1:9446/ready` — readiness. Returns `200` only after the node finishes initialization, or while it keeps operating on the last known configuration during a Wallarm Cloud outage. Returns `503` while the node is still starting or is in a degraded or failed state.
 
+In the [all-in-one installer][AIO] and [Docker image][docker] deployments, `wd` listens on all network interfaces by default (`:9445` and `:9446`), so the metrics and health endpoints are also reachable at the IP address of the node host or container.
+
 ## Configuring the ports
 
 The node uses the following ports to expose its metrics and health endpoints:
 
 | Port | Purpose | Default state | How to change |
 | --- | --- | --- | --- |
-| `9445` | Aggregated metrics endpoint served by `wd` (recommended for scraping) | Enabled | [NGINX Ingress Controller][IC]: the **config.wallarm.wd.metricsPort** Helm value, plus the per-pod Service ports that must be kept in sync ([read more](configure-kubernetes-en.md#configwallarmwdmetricsport))<br><br>[AIO][AIO] / [Docker][docker] / cloud images: `node.metrics_listen_address` in `/opt/wallarm/etc/wd.yaml` |
-| `9446` | Health endpoints (`/health`, `/ready`) served by `wd` | Enabled | [NGINX Ingress Controller][IC]: the **config.wallarm.wd.healthPort** [Helm value](configure-kubernetes-en.md#configwallarmwdhealthport)<br><br>[AIO][AIO] / [Docker][docker] / cloud images: `node.healthcheck_listen_address` in `/opt/wallarm/etc/wd.yaml` |
+| `9445` | Aggregated metrics endpoint served by `wd` (recommended for scraping) | Enabled | [NGINX Ingress Controller][IC]: the **config.wallarm.wd.metricsPort** Helm value, plus the per-pod Service ports that must be kept in sync ([read more](configure-kubernetes-en.md#configwallarmwdmetricsport))<br><br>[AIO][AIO] / cloud images: `node.metrics_listen_address` in `/opt/wallarm/etc/wd.yaml`<br><br>[Docker][docker]: `node.metrics_listen_address` in `/opt/wallarm/etc/wd.all.yaml` |
+| `9446` | Health endpoints (`/health`, `/ready`) served by `wd` | Enabled | [NGINX Ingress Controller][IC]: the **config.wallarm.wd.healthPort** [Helm value](configure-kubernetes-en.md#configwallarmwdhealthport)<br><br>[AIO][AIO] / cloud images: `node.healthcheck_listen_address` in `/opt/wallarm/etc/wd.yaml`<br><br>[Docker][docker]: `node.healthcheck_listen_address` in `/opt/wallarm/etc/wd.all.yaml` |
 | `9001` | **wstore** metrics source endpoint | Enabled | [NGINX Ingress Controller][IC]: `postanalytics.metrics.listenAddress` sets the port **wstore** listens on; keep the scrape target [`config.wallarm.wd.scrape.wstore.endpoint`](configure-kubernetes-en.md#configwallarmwdscrape) in sync<br><br>[AIO][AIO] / [Docker][docker] / cloud images: `metrics.listenAddress` in `/opt/wallarm/wstore/wstore.yaml`, or the `WALLARM_WSTORE__METRICS__LISTEN_ADDRESS` environment variable, which takes precedence |
 | `9003` | **wcli** metrics source endpoint | Enabled | [NGINX Ingress Controller][IC]: fixed at `9003` (the **wcli** default, not exposed as a Helm value)<br><br>[AIO][AIO] / [Docker][docker] / cloud images: the `WALLARM_WCLI__METRICS__LISTEN_ADDRESS` and `WALLARM_WCLI__METRICS__ENDPOINT` environment variables, which set the listen address and the metrics path, respectively |
 | `9010` (also aggregated into `9445` in the [NGINX Ingress Controller][IC]) | API Firewall metrics endpoint | Disabled | [Enable and configure per deployment][apifw-metrics] |
@@ -55,4 +57,4 @@ The node uses the following ports to expose its metrics and health endpoints:
     Ports `9001`, `9003`, and `9010` are scraped by `wd` at fixed endpoints. If you change a service's metrics port, you also need to update the endpoint `wd` scrapes it from — otherwise `wd` stops collecting that service's metrics and it disappears from the aggregated `9445` endpoint:
 
     * **[NGINX Ingress Controller][IC]** — update the matching `config.wallarm.wd.scrape.<component>.endpoint` Helm value.
-    * **[All-in-one installer][AIO], [Docker image][docker], and cloud images** — update the matching `metrics_endpoint` under `processes` in `/opt/wallarm/etc/wd.yaml`.
+    * **[All-in-one installer][AIO], [Docker image][docker], and cloud images** — update the matching `metrics_endpoint` under `processes` in `/opt/wallarm/etc/wd.yaml` (`/opt/wallarm/etc/wd.all.yaml` in the Docker image).

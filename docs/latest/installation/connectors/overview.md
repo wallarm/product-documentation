@@ -34,7 +34,7 @@ Wallarm offers connectors for the following platforms:
 | [Akamai](akamai-edgeworkers.md) | Synchronous, out-of-band |Security Edge, self-hosted |
 | [Azion Edge](azion-edge.md) | Synchronous |Self-hosted |
 | [Amazon CloudFront](aws-lambda.md) | Synchronous, out-of-band | Security Edge, self-hosted |
-| [Amazon API Gateway](aws-api-gateway.md) | Synchronous, out-of-band | Security Edge, self-hosted |
+| [Amazon API Gateway](aws-api-gateway.md) | Log-based, [API Discovery](../../api-discovery/overview.md) only | Security Edge, self-hosted |
 | [Cloudflare](cloudflare.md) | Synchronous, out-of-band | Security Edge, self-hosted |
 | [Standalone Kong API Gateway](standalone-kong-api-gateway.md) | Synchronous, out-of-band | Security Edge, self-hosted |
 | [Kong Ingress Controller](kong-ingress-controller.md) | Synchronous | Self-hosted |
@@ -43,7 +43,7 @@ Wallarm offers connectors for the following platforms:
 | [Traefik](traefik.md) | Synchronous, out-of-band | Self-hosted |
 | [Broadcom Layer7 API Gateways](layer7-api-gateway.md) | Synchronous | Self-hosted |
 | [Fastly](fastly.md) | Synchronous, out-of-band | Security Edge, self-hosted |
-| [IBM DataPower](ibm-api-connect.md) | Synchronous | Security Edge, self-hosted |
+| [IBM DataPower](ibm-api-connect.md) | Synchronous, out-of-band (policy version 1.0.2+) | Security Edge, self-hosted |
 | [Azure API Management](azure-api-management.md) | Synchronous, out-of-band | Security Edge, self-hosted |
 | [SAP API Management](sap-api-management.md) | Synchronous, out-of-band | Self-hosted |
 

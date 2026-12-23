@@ -38,7 +38,7 @@ To proceed with the deployment, ensure that the following requirements are met:
 To secure APIs managed by Kong Ingress Controller, follow these steps:
 
 1. Deploy the Wallarm filtering node service in your Kubernetes cluster.
-1. Obtain and deploy the Wallarm Lua plugin to route incoming traffic from the Kong Ingress Controller to the Wallarm filtering node for analysis.
+1. Deploy the Wallarm Lua plugin from the Wallarm public storage to route incoming traffic from the Kong Ingress Controller to the Wallarm filtering node for analysis.
 
 ### 1. Deploy a Wallarm Native Node
 
@@ -46,11 +46,11 @@ To deploy the Wallarm node as a separate service in your Kubernetes cluster, fol
 
 ### 2. Obtain and deploy the Wallarm Lua plugin
 
-1. Contact [support@wallarm.com](mailto:support@wallarm.com) to obtain the Wallarm Lua plugin code for your Kong Ingress Controller.
-1. Create a ConfigMap with the plugin code:
+1. Create a ConfigMap with the plugin code. The `wallarm-kong-lua.yaml` file with the latest plugin version is published in the Wallarm public storage:
 
     ```
-    kubectl apply -f wallarm-kong-lua.yaml -n <KONG_NS>
+    kubectl apply -n <KONG_NS> \
+      -f https://storage.googleapis.com/meganode_storage/connector/Kong/latest/wallarm-kong-lua.yaml
     ```
 
     `<KONG_NS>` is the namespace where your Kong Ingress Controller is deployed.
@@ -94,7 +94,7 @@ To deploy the Wallarm node as a separate service in your Kubernetes cluster, fol
 
 ## Configuration options
 
-In the `wallarm-kong-lua.yaml` file, you can customize the following optional parameters in the `config` section:
+In the `config` section of the `KongClusterPlugin` resource, you can customize the following optional parameters:
 
 | Parameter | Description | Default |
 | --------- | ----------- | ------- |
@@ -141,13 +141,18 @@ To test the functionality of the deployed connector, follow these steps:
 
 To upgrade the deployed Wallarm Lua plugin to a [newer version](code-bundle-inventory.md#kong-ingress-controller):
 
-1. Contact support@wallarm.com to obtain the updated Wallarm Lua plugin code for your Kong Ingress Controller.
-1. Update the ConfigMap with the plugin code:
+1. Update the ConfigMap with the latest plugin code from the Wallarm public storage:
 
     ```
-    kubectl apply -f wallarm-kong-lua.yaml -n <KONG_NS>
+    kubectl apply -n <KONG_NS> \
+      -f https://storage.googleapis.com/meganode_storage/connector/Kong/latest/wallarm-kong-lua.yaml
     ```
-    
+
     `<KONG_NS>` is the namespace where your Kong Ingress Controller is deployed.
+1. Restart the Kong gateway so that it loads the updated plugin code:
+
+    ```
+    kubectl rollout restart deployment/<KONG_RELEASE_NAME>-gateway -n <KONG_NS>
+    ```
 
 Plugin upgrades may require a Wallarm node upgrade, especially for major version updates. See the [Wallarm Native Node changelog](../../updating-migrating/native-node/node-artifact-versions.md) for release updates and upgrade instructions. Regular node updates are recommended to avoid deprecation and simplify future upgrades.

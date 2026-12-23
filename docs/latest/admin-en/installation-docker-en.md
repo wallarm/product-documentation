@@ -2,7 +2,7 @@
 
 The Wallarm NGINX-based filtering node can be deployed using a [Docker image](https://hub.docker.com/r/wallarm/node). This node supports both x86_64 and ARM64 architectures, which are automatically identified during installation. This article provides guidance on how to run the node from the Docker image for [inline traffic filtration][inline-docs].
 
-The Docker image is based on Alpine Linux and the NGINX version provided by Alpine. Currently, the latest image uses Alpine Linux version 3.23, which includes NGINX stable 1.28.3.
+The Docker image is based on Alpine Linux and the NGINX version provided by Alpine. Currently, the latest image uses Alpine Linux version 3.24, which includes NGINX stable 1.30.
 
 ## Use cases
 
@@ -43,7 +43,7 @@ The command does the following:
 * Creates files with filtering node credentials to access the Wallarm Cloud in the `/opt/wallarm/etc/wallarm` container directory:
     * `node.yaml` with filtering node UUID and secret key
     * `private.key` with Wallarm private key
-* Protects the resource `http://NGINX_BACKEND:80`.
+* Protects the resource specified in `NGINX_BACKEND` (`http://NGINX_BACKEND:80` if the value includes neither a scheme nor a port).
 
 ## Run the container mounting the configuration file
 
@@ -118,7 +118,7 @@ To run the container:
                             proxy_pass http://127.0.0.1:8088$1;
                             error_page 404 431         = @wallarm-apifw-fallback;
                             error_page 500 502 503 504 = @wallarm-apifw-fallback;
-                            allow 127.0.0.8/8;
+                            allow 127.0.0.0/8;
                             deny all;
                     }
 
@@ -165,6 +165,8 @@ To run the container:
             * `/opt/wallarm/usr/share/nginx/html` — static files
 
             If required, you can mount any files to the listed container directories. The filtering node directives should be described in the `/etc/nginx/http.d/default.conf` file.
+
+            The container runs NGINX as the non-root `wallarm` user, so every mounted file must be readable by this user. For example, if a TLS private key is owned by `root` and has the `0600` mode, NGINX cannot read it and does not start.
 
 The command does the following:
 

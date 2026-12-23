@@ -115,7 +115,7 @@ Before starting the migration, gather the following information from your existi
     * Document current load balancer IP (critical for rollback):
 
       ```bash
-      kubectl get svc -n <ingress-namespace> -o jsonpath='{.items[?(@.spec.type=="LoadBalancer")].status.loadBalancer.ingress[0].ip}'
+      kubectl get svc -n <ingress-namespace> -o jsonpath='{.items[?(@.spec.type=="LoadBalancer")].status.loadBalancer.ingress[0]}'
       ```
 
     * Verify cluster resources:
@@ -195,7 +195,7 @@ Before starting the migration, gather the following information from your existi
             enabled: true
             api:
               host: "us1.api.wallarm.com"
-              token: "<NODE_TOKEN>"
+              token: "<API_TOKEN>"
               # nodeGroup: defaultIngressGroup
         ```
     === "EU Cloud"
@@ -205,11 +205,11 @@ Before starting the migration, gather the following information from your existi
             enabled: true
             api:
               host: "api.wallarm.com" 
-              token: "<NODE_TOKEN>"
+              token: "<API_TOKEN>"
               # nodeGroup: defaultIngressGroup
         ```
     
-    `<NODE_TOKEN>` is the [API token](../user-guides/settings/api-tokens.md) generated for Wallarm Node deployment. You can reuse the existing API token with the `Node deployment/Deployment` usage type from your current NGINX Ingress Controller deployment or generate a new one.
+    `<API_TOKEN>` is the [API token](../user-guides/settings/api-tokens.md) generated for Wallarm Node deployment. You can reuse the existing API token with the `Node deployment/Deployment` usage type from your current NGINX Ingress Controller deployment or generate a new one.
 
 1. Verify the Ingress Controller deployment in Kubernetes:
 
@@ -217,9 +217,9 @@ Before starting the migration, gather the following information from your existi
     # Check controller pods
     kubectl get pods -n wallarm-ingress-new
 
-    # Check Wallarm WCLI logs for cloud connectivity and errors
+    # Check the wd container logs for cloud connectivity and errors
     kubectl logs -n wallarm-ingress-new -l app.kubernetes.io/component=controller \
-      -c wallarm-wcli --tail=50 | grep -i "sync\|connect\|error"
+      -c wd --tail=50 | grep -i "sync\|connect\|error"
 
     # Check Postanalytics logs
     kubectl logs -n wallarm-ingress-new -l app.kubernetes.io/component=wallarm-postanalytics --tail=50
@@ -227,7 +227,7 @@ Before starting the migration, gather the following information from your existi
 
 1. Verify the new Ingress Controller in the Wallarm Console.
 
-    To do so, go to Wallarm Console → **Settings** → **Nodes** and check if the new Ingress Controller node appears. It should show up within 2–3 minutes of deployment.
+    To do so, go to Wallarm Console → **Configuration** → **Nodes** and check if the new Ingress Controller node appears. It should show up within 2–3 minutes of deployment.
 
 ### Step 3. Prepare your Ingress resources
 
@@ -302,7 +302,7 @@ Update your **copied** Ingress manifests to ensure compatibility with the new In
     # New
     annotations:
       nginx.org/rewrites: "serviceName=myservice rewrite=/$2"
-      nginx.org/redirect-to-https: "true"
+      nginx.org/ssl-redirect: "true"
     ```
 
 1. Wallarm-related annotations (e.g., `wallarm-mode`, `wallarm-application`) remain unchanged and continue to work with the new controller. Only the **prefix** changes from `nginx.ingress.kubernetes.io/` to `nginx.org/`.
@@ -349,7 +349,7 @@ Before migrating production traffic, verify your converted Ingress resources in 
 
     ```bash
     NEW_LB_IP=$(kubectl get svc -n wallarm-ingress-new wallarm-ingress-new-controller \
-      -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+      -o jsonpath='{.status.loadBalancer.ingress[0].ip}{.status.loadBalancer.ingress[0].hostname}')
 
     if [ -z "$NEW_LB_IP" ]; then
       echo "ERROR: LoadBalancer IP not assigned yet. Wait and retry."
@@ -364,8 +364,8 @@ Before migrating production traffic, verify your converted Ingress resources in 
     ```bash
     # HTTP
     curl -H "Host: test.example.com" http://$NEW_LB_IP/
-    # HTTPS
-    curl -H "Host: test.example.com" https://$NEW_LB_IP/
+    # HTTPS (passes the host in SNI as well)
+    curl --connect-to test.example.com:443:$NEW_LB_IP:443 https://test.example.com/
     ```
 
     Expected outcome:
@@ -380,7 +380,7 @@ Before migrating production traffic, verify your converted Ingress resources in 
     Simulate a malicious request using the host from your test Ingress in the `Host` header (example uses a placeholder):
 
     ```bash
-    curl -H "Host: test.example.com" "http://$NEW_LB_IP/?id=1' OR '1'='1"
+    curl -H "Host: test.example.com" "http://$NEW_LB_IP/?id=1%27%20OR%20%271%27%3D%271"
     ```
 
     Wait 2–3 minutes and verify in Wallarm Console → **Events** → **Attacks** that the request is detected/blocked.
@@ -451,7 +451,7 @@ This method deploys the new controller with a new load balancer IP and updates D
 
     ```bash
     NEW_LB_IP=$(kubectl get svc -n wallarm-ingress-new wallarm-ingress-new-controller \
-      -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+      -o jsonpath='{.status.loadBalancer.ingress[0].ip}{.status.loadBalancer.ingress[0].hostname}')
 
     if [ -z "$NEW_LB_IP" ]; then
       echo "ERROR: LoadBalancer IP not assigned yet. Wait and retry."
@@ -476,7 +476,7 @@ This method deploys the new controller with a new load balancer IP and updates D
     curl -H "Host: your-domain.com" http://$NEW_LB_IP/
 
     # Test with attack simulation
-    curl -H "Host: your-domain.com" "http://$NEW_LB_IP/test?id=1' OR '1'='1"
+    curl -H "Host: your-domain.com" "http://$NEW_LB_IP/test?id=1%27%20OR%20%271%27%3D%271"
     ```
 
 1. Verify in Wallarm Console → **Events** → **Attacks** that the attack was detected successfully.
@@ -525,7 +525,7 @@ This method preserves the existing load balancer IP by switching the Kubernetes 
 
     ```bash
     OLD_LB_IP=$(kubectl get svc -n <CURRENT_IC_NAMESPACE> <OLD_IC_SERVICE_NAME> \
-      -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+      -o jsonpath='{.status.loadBalancer.ingress[0].ip}{.status.loadBalancer.ingress[0].hostname}')
 
     if [ -z "$OLD_LB_IP" ]; then
       echo "ERROR: Could not retrieve current LoadBalancer IP"
@@ -660,7 +660,7 @@ This method preserves the existing load balancer IP by switching the Kubernetes 
 
     ```bash
     NEW_LB_IP=$(kubectl get svc -n <CURRENT_IC_NAMESPACE> <OLD_IC_SERVICE_NAME> \
-      -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+      -o jsonpath='{.status.loadBalancer.ingress[0].ip}{.status.loadBalancer.ingress[0].hostname}')
     echo "LoadBalancer IP after switch: $NEW_LB_IP"
 
     if [ "$OLD_LB_IP" == "$NEW_LB_IP" ]; then
@@ -682,9 +682,16 @@ This method preserves the existing load balancer IP by switching the Kubernetes 
       -l app.kubernetes.io/instance=wallarm-new \
       -o jsonpath='{.items[0].metadata.name}')
 
-    kubectl exec -n <CURRENT_IC_NAMESPACE> \
-      deployment/wallarm-ingress-new-controller \
-      -c wallarm-wcli -- wcli metric
+    # Read the aggregated metrics of the wd container (port 9445)
+    kubectl port-forward -n <CURRENT_IC_NAMESPACE> \
+      deployment/wallarm-ingress-new-controller 9445:9445 &
+    PF_PID=$!
+
+    sleep 2  # Wait for port-forward to establish
+    curl -s http://localhost:9445/metrics | grep "^wallarm_"
+
+    # Stop port-forward
+    kill $PF_PID
     ```
 
 1. After validation period (24–48 hours), scale down the old controller:
@@ -728,7 +735,7 @@ This method preserves the existing load balancer IP by switching the Kubernetes 
     ```bash
     # Verify new service has the correct IP
     NEW_SERVICE_IP=$(kubectl get svc -n <CURRENT_IC_NAMESPACE> wallarm-ingress-new-controller \
-      -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+      -o jsonpath='{.status.loadBalancer.ingress[0].ip}{.status.loadBalancer.ingress[0].hostname}')
 
     if [ "$NEW_SERVICE_IP" == "$OLD_LB_IP" ]; then
       echo "SUCCESS: New service has correct IP - safe to delete old service"
@@ -871,7 +878,7 @@ This method removes the old controller and deploys the new one in its place.
 
     ```bash
     NEW_LB_IP=$(kubectl get svc -n wallarm-ingress wallarm-ingress-controller \
-      -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+      -o jsonpath='{.status.loadBalancer.ingress[0].ip}{.status.loadBalancer.ingress[0].hostname}')
 
     if [ -z "$NEW_LB_IP" ]; then
       echo "ERROR: LoadBalancer IP not assigned yet. Wait and retry."
@@ -890,7 +897,7 @@ This method removes the old controller and deploys the new one in its place.
 
     ```bash
     # Test attack detection
-    curl -H "Host: app1.example.com" "http://$NEW_LB_IP/?id=1' OR '1'='1"
+    curl -H "Host: app1.example.com" "http://$NEW_LB_IP/?id=1%27%20OR%20%271%27%3D%271"
     ```
 
 1. Verify in Wallarm Console that attacks are detected.

@@ -11,21 +11,27 @@ Which returns:
 Usage: setup.sh [options]... [arguments]... [filtering/postanalytics]
 
 OPTION                      DESCRIPTION
--b, --batch                 Batch mode, non-interactive installation.
+-b, --batch                 Batch mode, non-interactive installation (install and configure).
     --install-only          Initiates the first stage of the all-in-one installer in batch mode. Copies essential configurations, including files and binaries, and sets up NGINX for node installation, bypassing Cloud registration and activation. Requires --batch.
     --skip-ngx-config       Avoids automatic NGINX configuration changes that occur during the --install-only stage in batch mode, suitable for users who prefer manual adjustments later. When used with --install-only, it ensures only essential configurations are copied without altering NGINX settings. Requires --batch.
     --register-only         Initiates the second stage of the all-in-one installer in batch mode, completing the setup by registering the node in the Cloud and starting its service. Requires --batch.
--t, --token TOKEN           Node token, required in a batch mode.
--c, --cloud CLOUD           Wallarm Cloud, one of US/EU, default is EU, only used in a batch mode.
--H, --host HOST             Wallarm API address, for example, api.wallarm.com or us1.api.wallarm.com, only used in a batch mode.
+    --docker                Performs additional post-install operations in case you would like to build your own custom docker image based on this package.
+-t, --token TOKEN           Node token, only used in a batch mode.
+-c, --cloud CLOUD           Wallarm Cloud, one of US/EU, default is EU, only used in a batch mode. The CLOUD and HOST flags are mutually exclusive.
+-H, --host HOST             Wallarm API address, for example, api.wallarm.com or us1.api.wallarm.com, only used in a batch mode. The CLOUD and HOST flags are mutually exclusive.
 -P, --port PORT             Wallarm API port, for example, 443.
     --no-ssl                Disable SSL for Wallarm API access.
     --no-verify             Disable SSL certificates verification.
 -f, --force                 If there is a node with the same name, create a new instance.
     --custom-ngx-build      Install Wallarm assuming that target NGINX is built manually from sources.
+    --module MODULE         Use the exact Wallarm NGINX module and skip auto-detection.
+    --syslog                Forward logs to local syslog listener instead of writing them on disk.
+-v, --verbose               Print additional information.
 -h, --help
     --version
 ```
+
+The `-f, --force` option is listed in the help output but has no effect in this installer version.
 
 ### `--custom-ngx-build` flag
 

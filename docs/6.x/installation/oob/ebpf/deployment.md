@@ -82,10 +82,10 @@ Ensure the following technical prerequisites are met for a successful deployment
     * Azure - Kubernetes 1.26 and above
     * GCP - any Kubernetes version
     * Bare-metal server - Kubernetes 1.22 and above
-* (Optional) Installed [cert-manager](https://cert-manager.io/docs/installation/helm/) — required only if you enable certificate provisioning via cert-manager for secure communication between the agent and the Native Node. Alternatively, you can use a pre-existing secret or provide certificates manually. See [certificate configuration](helm-chart-for-wallarm.md#configconnectorcertificate) for details.
+* Installed [cert-manager](https://cert-manager.io/docs/installation/helm/). The Helm chart always creates cert-manager resources (a self-signed CA and certificates for the agent and the Native Node), so the chart cannot be installed without cert-manager. See [certificate configuration](helm-chart-for-wallarm.md#configconnectorcertificate) for details.
 * [Helm v3](https://helm.sh/) package manager.
 * Linux kernel version 5.15 or higher with BTF (BPF Type Format) on Ubuntu, Debian, RedHat, Google COS, and Amazon Linux.
-* Processor with the x86_64 architecture.
+* Processor with the x86_64 architecture. The eBPF agent image is built for x86_64 (`amd64`) only. If your cluster also has nodes with other architectures, schedule the agent on x86_64 nodes only by using [`agent.nodeSelector`](helm-chart-for-wallarm.md#agentnodeselector-agenttolerations-and-agentaffinity).
 * Applications must use the shared **OpenSSL** library for TLS — this is required for the eBPF agent to observe encrypted traffic. Applications using other TLS implementations (BoringSSL, Go `crypto/tls`, Java built-in TLS) will not be visible. See [TLS/SSL visibility](#tlsssl-visibility) for details.
 * Your user account should have [**Administrator** access](../../../user-guides/settings/users.md#user-roles) to the Wallarm Console.
 
@@ -96,7 +96,7 @@ If your use case differs from the listed requirements, contact our [sales engine
 To ensure the solution functions correctly in environments with restricted outbound traffic, configure network access to allow the following external resources:
 
 * `https://charts.wallarm.com` to add the Wallarm Helm charts.
-* `https://hub.docker.com/r/wallarm` to retrieve Wallarm Docker images from Docker Hub.
+* `https://registry-1.docker.io` and the other [Docker Hub domains used for image pulls](https://docs.docker.com/desktop/setup/allow-list/) to retrieve Wallarm Docker images from Docker Hub.
 * For users working with the US Wallarm Cloud, access `https://us1.api.wallarm.com`. For those using the EU Wallarm Cloud, access `https://api.wallarm.com`.
 * IP addresses and their corresponding hostnames (if any) listed below. This is needed for downloading updates to attack detection rules and [API specifications](../../../api-specification-enforcement/overview.md), as well as retrieving precise IPs for your [allowlisted, denylisted, or graylisted](../../../user-guides/ip-lists/overview.md) countries, regions, or data centers.
 
@@ -104,13 +104,15 @@ To ensure the solution functions correctly in environments with restricted outbo
 
 ## Internal network communication
 
-If you use Kubernetes [NetworkPolicies](https://kubernetes.io/docs/concepts/services-networking/network-policies/) or similar network restrictions, ensure the following inter‑component communication is allowed. These ports are hardcoded in the Helm chart and cannot be changed via `values.yaml`:
+If you use Kubernetes [NetworkPolicies](https://kubernetes.io/docs/concepts/services-networking/network-policies/) or similar network restrictions, ensure the following inter‑component communication is allowed:
 
 | Source | Destination | Port | Protocol | Description |
 | --- | --- | --- | --- | --- |
 | Agent (DaemonSet) | Processing (Deployment) | 18443 | TCP | Mirrored traffic delivery |
 | Processing (Deployment) | Aggregation (Deployment) | 3313 | TCP | Findings and statistics |
 | Processing (Deployment) | Processing (Deployment) | 9009 | TCP | Mesh discovery (multi-replica) |
+
+These ports are fixed in the Helm chart. The `processing.service.port` and `aggregation.service.port` values exist in `values.yaml`, but keep them at their defaults (`18443` and `3313`): the agent and the processing pods always connect to these ports.
 
 ## Deployment
 
@@ -144,23 +146,23 @@ Generate an API token for a Wallarm filtering node to connect to the Wallarm Clo
         ```yaml
         config:
           api:
-            token: "<NODE_TOKEN>"
+            token: "<API_TOKEN>"
             host: "us1.api.wallarm.com"
         ```
     === "EU Cloud"
         ```yaml
         config:
           api:
-            token: "<NODE_TOKEN>"
+            token: "<API_TOKEN>"
         ```
 
-    `<NODE_TOKEN>` is the token of the Wallarm node to be run in Kubernetes.
+    `<API_TOKEN>` is the API token generated in [Step 1](#step-1-generate-a-filtering-node-token).
 
     --8<-- "../include/waf/installation/info-about-using-one-token-for-several-nodes.md"
 1. Deploy the Wallarm Helm chart:
 
     ``` bash
-    helm install --version 0.25.1 <RELEASE_NAME> wallarm/wallarm-oob --wait -n wallarm-ebpf --create-namespace -f <PATH_TO_VALUES>
+    helm install --version 0.23.0 <RELEASE_NAME> wallarm/wallarm-oob --wait -n wallarm-ebpf --create-namespace -f <PATH_TO_VALUES>
     ```
 
     * `<RELEASE_NAME>` is the name for the Helm release of the Wallarm eBPF chart
