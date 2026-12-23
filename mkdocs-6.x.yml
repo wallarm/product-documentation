@@ -434,6 +434,7 @@ nav:
       - Red Hat OpenShift: ai-hypervisor/openshift.md
       - Labels and Annotations: ai-hypervisor/annotations.md
       - Versioning: ai-hypervisor/versioning.md
+      - Scanner Alerts: ai-hypervisor/scanner-alerts.md
 
     - Briefing: ai-hypervisor/briefing.md
     - Findings and risk model: ai-hypervisor/findings.md
