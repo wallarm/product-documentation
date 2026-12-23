@@ -97,7 +97,7 @@ You have created the IAM role and attached the IAM policy required by the Lambda
 
 ### 3. Create a Lambda function
 
-1. [Open the Functions page](https://us-east-1.console.aws.amazon.com/lambda/home?region=us-east-1#/functions) of the Lambda console and click **Create function**.
+1. [Open the Functions page](https://console.aws.amazon.com/lambda/home#/functions) of the Lambda console and click **Create function**.
 1. Select **Author from scratch**.
 1. Give your function a recognizable name (e.g., `wallarm-api-discovery-connector`).
 1. Choose **Python 3.13** and **x86_64** under "Runtime" and "Architecture", respectively.
@@ -114,7 +114,7 @@ You have created a Lambda function. You now need to configure it to process Clou
 1. To configure the Lambda function, you need the Wallarm code bundle. Go to Wallarm Console → **Security Edge** → **Connectors** → **Download code bundle** and download the code bundle for your platform.
 
     If you are running a self-hosted node, contact sales@wallarm.com to get the code bundle.
-1. Extract the code bundle archive, open the `cw-resend-lambda/lambda_function.py` file, and copy its contents.
+1. Extract the code bundle archive, open the `lambda_function.py` file, and copy its contents.
 1. In your Lambda function, go to the **Code** tab and paste the copied code into the "Code source" section.
 1. Click **Deploy**.
 
@@ -125,10 +125,10 @@ You have created a Lambda function. You now need to configure it to process Clou
 
     * [`X_NODE_URL`](#1-deploy-a-wallarm-node) - Native Node DNS name or IP address, including a port if necessary (e.g., `node.example.com` or `192.0.2.1`).
 
-        !!! info "Port requirement"        
-            `X_NODE_URL` must include the port that the Native Node is listening on. For example, if the Native Node is deployed in `connector-server` mode with [`connector.address`](../native-node/all-in-one-conf.md#connectoraddress-required) set to `:5050`, `X_NODE_URL` must include the port `5050` (e.g., `192.0.2.1:5050`).
+        !!! info "Port requirement"
+            If the Native Node listens on a port other than the default port for `X_NODE_SCHEME` (`80` for `http`, `443` for `https`), `X_NODE_URL` must include this port. For example, if the Native Node is deployed in `connector-server` mode with [`connector.address`](../native-node/all-in-one-conf.md#connectoraddress-required) set to `:5050`, `X_NODE_URL` must include the port `5050` (e.g., `192.0.2.1:5050`).
 
-    * `X_NODE_SCHEME` - Native Node protocol (`http` or `https`), depending on how the Node was deployed and whether TLS is enabled.
+    * `X_NODE_SCHEME` - Native Node protocol (`http` or `https`), depending on how the Node was deployed and whether TLS is enabled. Default: `http`.
 
     ![Lambda environment variables](../../images/waf-installation/gateways/aws-api-discovery/env-vars.png)
 
@@ -141,10 +141,15 @@ You have now configured the Lambda function so it can receive log events and for
 
 ### 5. Configure CloudWatch API logging using the API Gateway console
 
+The connector reads API Gateway [access logs](https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-access-logging.html). Execution logging is not required.
+
+To configure access logging for a REST API:
+
+1. Make sure that a CloudWatch Logs role ARN is set for API Gateway in your AWS account and in the Region of your API: in the API Gateway console, go to **Settings** → **Logging**. If the **CloudWatch log role ARN** is not set, [create the role and set its ARN](https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-logging.html#set-up-access-logging-permissions) in the console or with the `aws apigateway update-account` command.
 1. [Go to the API Gateway console](https://console.aws.amazon.com/apigateway).
 1. In the main navigation panel, choose **APIs**, then click the name of your API.
 1. Go to **Stages** → your stage (e.g., `prod`), scroll down to the **Logs and tracing** section, and then click **Edit**.
-1. Under **CloudWatch logs**, select **Errors and info logs** and toggle on **Custom access logging**.
+1. Toggle on **Custom access logging**. You can leave **CloudWatch logs** (execution logging) off.
 1. Under **Access log destination ARN**, specify the ARN of the CloudWatch log group where logs will be written.
 
     If the group does not exist, [create it](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html#:~:text=To%20create%20a%20log%20group,then%20choose%20Create%20log%20group.) and copy the ARN. The ARN has the following format: `arn:aws:logs:region:account-id:log-group:group-name.`
@@ -157,12 +162,14 @@ You have now configured the Lambda function so it can receive log events and for
 
 1. Click **Save**.
 
+For an HTTP API, turn on access logging in **Monitor** → **Logging** → your stage → **Edit** → **Access logging**, as described in the [AWS documentation](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-logging.html). Use the same log group and log format as above.
+
 You have configured CloudWatch API logging in API Gateway. The Lambda function is now able to process logs once the subscription filter is active.
 
 ### 6. Connect CloudWatch Logs to Lambda (subscription filter)
 
-1. [Go to CloudWatch Console](https://eu-north-1.console.aws.amazon.com/cloudwatch/home?region=eu-north-1#) → **Logs** → **Log groups**.
-1. Find and select the log group you have specified in the API Gateway console in Step 3.
+1. [Go to CloudWatch Console](https://console.aws.amazon.com/cloudwatch/) → **Logs** → **Log groups**.
+1. Find and select the log group you have specified in the API Gateway console in Step 5.
 1. Click **Actions** → **Subscription filters** → **Create Lambda subscription filter**.
 1. Select the Lambda function you have created in Step 3 (e.g., `wallarm-api-discovery-connector`).
 1. Under "Log format", select JSON.
@@ -191,10 +198,10 @@ If you have any issues, refer to the ["Logs and troubleshooting" section](#logs-
 If API Discovery is not working:
 
 * Verify the environment variables in the Lambda function
-* [Check the Native Node connectivity](../../admin-en/uat-checklist-en.md#node-registers-all-traffic)
+* Check the Lambda logs: the `REQUEST_RESPONSE` and `POST_RESPONSE` lines show the HTTP status returned by the Wallarm node, and `Failed to send data to Wallarm node` means that the function could not reach the node
 
 For troubleshooting, you can also review the following logs:
 
-* Native Node logs: `/opt/wallarm/var/log/wallarm/go-node.log`
+* Native Node logs (self-hosted node): `/opt/wallarm/var/log/wallarm/go-node.log` by default
 * Lambda logs: `/aws/lambda/<your-lambda-function-name>` (e.g., `/aws/lambda/wallarm-api-discovery-connector`)
-* API Gateway logs: `/aws/apigateway/<your-api-gateway-name>`
+* API Gateway access logs: the log group you specified in [Step 5](#5-configure-cloudwatch-api-logging-using-the-api-gateway-console)

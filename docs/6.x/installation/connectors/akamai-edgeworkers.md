@@ -11,7 +11,7 @@ For customers delivering their APIs through [Akamai CDN](https://www.akamai.com/
 
 To use Wallarm as a connector for Akamai, you need to **deploy the Wallarm node externally** and **apply the Wallarm-provided code bundle in Akamai** to route traffic to the Wallarm node for analysis.
 
-The Wallarm connector for Akamai supports both [synchronous (in-line)](../inline/overview.md) and [asynchronous (out‑of‑band)](../oob/overview.md) traffic analysis:
+The Wallarm connector for Akamai supports both [synchronous](overview.md#how-it-works) and [asynchronous (out‑of‑band)](../oob/overview.md) traffic analysis:
 
 === "Synchronous traffic flow"
     ![!Akamai synchronous traffic flow with Wallarm EdgeWorker](../../images/waf-installation/gateways/akamai/traffic-flow-sync.png)
@@ -78,7 +78,9 @@ You can deploy it either hosted by Wallarm or in your own infrastructure, depend
 
 To acquire and run the Wallarm code bundle on Akamai EdgeWorkers, follow these steps:
 
-1. Contact [support@wallarm.com](mailto:support@wallarm.com) to obtain the Wallarm code bundle.
+1. Proceed to Wallarm Console → **Security Edge** → **Connectors** → **Download code bundle** and download a code bundle for your platform.
+
+    If running a self-hosted node, contact [support@wallarm.com](mailto:support@wallarm.com) to obtain the Wallarm code bundle.
 1. Go to Akamai Control Center → **EdgeWorkers** → **Create EdgeWorker ID**, then import the code bundle `wallarm-main`.
 
     This is the main EdgeWorker that routes requests through the Wallarm node.

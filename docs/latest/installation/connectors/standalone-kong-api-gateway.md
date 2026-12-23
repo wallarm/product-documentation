@@ -4,7 +4,7 @@ To secure APIs managed by a standalone [Kong API Gateway](https://docs.konghq.co
 
 This document describes how to install and configure the Wallarm connector using a Docker-based setup. If your Kong environment is deployed in another way (e.g., as a system package or standalone binary), you may adapt the same steps accordingly.
 
-The Wallarm connector for standalone Kong API Gateway supports both [synchronous (in-line)](../inline/overview.md) and [asynchronous (out‑of‑band)](../oob/overview.md) traffic analysis.
+The Wallarm connector for standalone Kong API Gateway supports both [synchronous](overview.md#how-it-works) and [asynchronous (out‑of‑band)](../oob/overview.md) traffic analysis.
 
 ## Use cases
 
@@ -127,7 +127,7 @@ Once Kong is running with the Wallarm plugin included, enable it for one or more
 
     | Parameter | Description |
     | --------- | ----------- |
-    | `config.blocking` | Set to `true` for [synchronous (in-line)](../inline/overview.md) mode or to `false` for [asynchronous (out‑of‑band)](../oob/overview.md) mode. | 
+    | `config.blocking` | Set to `true` for [synchronous](overview.md#how-it-works) mode or to `false` for [asynchronous (out‑of‑band)](../oob/overview.md) mode. | 
     | `config.wallarm_node_address` | HTTPS URL of your [Wallarm Node](#1-deploy-a-wallarm-native-node). |
     | `config.timeout_ms` | The maximum time (in milliseconds) the plugin waits for a response from the Wallarm Node. If the timeout is exceeded, the request is forwarded without Wallarm decision and the error is logged. |
 

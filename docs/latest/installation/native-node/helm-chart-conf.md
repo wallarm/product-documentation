@@ -22,15 +22,15 @@ config:
   api:
     token: ""
     host: api.wallarm.com
-    nodeGroup: "defaultNodeNextGroup"
+    nodeGroup: "defaultNodeNativeGroup"
 
   connector:
     certificate:
-      enabled: true
+      enabled: false
       certManager:
         enabled: false
         # issuerRef:
-        #   name: letsencrypt-prod
+        #   name: my-ca-issuer
         #   kind: ClusterIssuer
       existingSecret:
         enabled: false
@@ -40,6 +40,8 @@ config:
         # ca: LS0...
         # crt: LS0...
         # key: LS0...
+      certgen:
+        enabled: false
     
     allowed_hosts: []
 
@@ -97,7 +99,7 @@ config:
 
 processing:
   service:
-    type: LoadBalancer
+    type: ClusterIP
     port: 5000
 ```
 
@@ -121,7 +123,7 @@ Wallarm API endpoint. Can be:
 
 This specifies the name of the group of filtering nodes you want to add newly deployed nodes to.
 
-**Default value**: `defaultNodeNextGroup`
+**Default value**: `defaultNodeNativeGroup`
 
 ### config.connector.mode
 
@@ -134,13 +136,19 @@ The Wallarm node operation mode. It can be:
 
 Controls whether the Wallarm Load Balancer should use SSL/TLS certificate for secure communication.
 
-It **must be set to `true`** and **trusted certificate** must be issued for the communication.
+It **must be set to `true`**, and the clients that connect to the Node must trust its certificate.
 
-To manage SSL/TLS communication, you can use either the `certManager`, `existingSecret` or `customSecret` approach.
+To manage SSL/TLS communication, you can use the `certManager`, `existingSecret`, `customSecret` or `certgen` approach.
+
+Default: `false`.
 
 #### certManager
 
 If you use [`cert-manager`](https://cert-manager.io/) in your cluster and prefer it for generating the SSL/TLS certificate, specify the corresponding configuration in this section.
+
+The chart requests the certificate for the in-cluster names of the Node service: `native-processing`, `native-processing.<NAMESPACE>.svc` and `native-processing.<NAMESPACE>`. The issuer set in `issuerRef` must be able to sign these names, for example a cert-manager [CA issuer](https://cert-manager.io/docs/configuration/ca/). An ACME issuer such as Let's Encrypt cannot issue this certificate.
+
+If you omit `issuerRef`, the chart creates its own self-signed CA, stores it in the `native-processing-root-cert` secret, and issues the Node certificate from it.
 
 Example configuration:
 
@@ -153,7 +161,7 @@ config:
         enabled: true
         issuerRef:
           # The name of the cert-manager Issuer or ClusterIssuer
-          name: letsencrypt-prod
+          name: my-ca-issuer
           # If it is Issuer (namespace-scoped) or ClusterIssuer (cluster-wide)
           kind: ClusterIssuer
 ```
@@ -193,6 +201,21 @@ config:
         ca: LS0...
         crt: LS0...
         key: LS0...
+```
+
+#### certgen
+
+The `certgen` configuration makes the chart provision a self-signed certificate. When you install or upgrade the chart, a Job creates the certificate for the in-cluster names of the Node service (`native-processing`, `native-processing.<NAMESPACE>.svc` and `native-processing.<NAMESPACE>`) and stores it in the `native-processing-node-tls` secret. The Job uses the `registry.k8s.io/ingress-nginx/kube-webhook-certgen` image.
+
+Example configuration:
+
+```yaml
+config:
+  connector:
+    certificate:
+      enabled: true
+      certgen:
+        enabled: true
 ```
 
 ### config.connector.allowed_hosts
@@ -515,7 +538,7 @@ Wallarm service type. Can be:
     This is suitable for [connectors](../nginx-native-node-internals.md#connectors_1).
 * `ClusterIP` for internal traffic, without exposing a public IP.
 
-    This is suitable for [Kong Ingress Controller](../connectors/kong-ingress-controller.md) connectors.
+    This is suitable when the API gateway runs in the same Kubernetes cluster, for example for the [Kong Ingress Controller](../connectors/kong-ingress-controller.md), [Istio](../connectors/istio.md) and [Gloo Gateway](../connectors/gloo.md) connectors.
 
 Default: `ClusterIP`.
 
@@ -656,4 +679,4 @@ Default: `true`.
 
 Sets the address and port where Prometheus metrics will be exposed. To access these metrics, use the `/metrics` endpoint.
 
-Default: `:9000` (all network interfaces on the port 9000).
+Default: `9090` (all network interfaces on the port 9090).

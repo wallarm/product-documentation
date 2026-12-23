@@ -16,13 +16,13 @@
 
 To use Wallarm as a connector for Cloudflare, you need to **deploy the Wallarm Node externally** and **run a Cloudflare worker using the Wallarm-provided code** to route traffic to the Wallarm Node for analysis.
 
-<a name="cloudflare-modes"></a> The Cloudflare connector supports both [in-line](../inline/overview.md) and [out-of-band](../oob/overview.md) traffic flows:
+<a name="cloudflare-modes"></a> The Cloudflare connector supports both [synchronous](overview.md#how-it-works) and [out-of-band](../oob/overview.md) traffic flows:
 
-=== "In-line traffic flow"
+=== "Synchronous traffic flow"
 
     If Wallarm is configured to block malicious activity:
 
-    ![Cloudflare with Wallarm - in-line scheme](../../images/waf-installation/gateways/cloudflare/cloudflare-traffic-flow-inline.png)
+    ![Cloudflare with Wallarm - synchronous scheme](../../images/waf-installation/gateways/cloudflare/cloudflare-traffic-flow-inline.png)
 === "Out-of-band traffic flow"
     ![Cloudflare with Wallarm - out-of-band scheme](../../images/waf-installation/gateways/cloudflare/cloudflare-traffic-flow-oob.png)
 
@@ -93,7 +93,7 @@ To test the functionality of the deployed solution, follow these steps:
     
     ![Attacks in the interface][attacks-in-ui-image]
 
-    If the Wallarm Node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md) and the traffic flows in-line, the request will also be blocked.
+    If the Wallarm Node mode is set to [blocking](../../admin-en/configure-wallarm-mode.md) and the connector analyzes traffic synchronously, the request will also be blocked.
 
 ## Configuration options
 
@@ -102,7 +102,7 @@ In the worker code, you can specify the following parameters:
 | Parameter | Description | Required? |
 | --------- | ----------- | --------- |
 | `wallarm_node` | Sets the address of your [Wallarm Node instance](#1-deploy-a-wallarm-node). | Yes |
-| `wallarm_mode` | Determines traffic handling mode: `inline` (default) processes traffic through the Wallarm Node directly, while `async` analyzes a [copy](../oob/overview.md) of the traffic without affecting the original flow. | No |
+| `wallarm_mode` | Determines traffic handling mode: `inline` (default) sends each request to the Wallarm Node and waits for its verdict (synchronous analysis), while `async` analyzes a [copy](../oob/overview.md) of the traffic without affecting the original flow. | No |
 | `wallarm_send_rsp_body` | Enables response body analysis for schema [discovery](../../api-discovery/overview.md) and enhanced attack detection, such as [brute force](../../admin-en/configuration-guides/protecting-against-bruteforce.md). Default: `true` (enabled). | No |
 | `wallarm_response_body_limit` | Limit for a response body size (in bytes) the Node can parse and analyze. Default is `0x4000`. | No |
 | `wallarm_block_page.custom_path`<br>(Worker version 1.0.1+) | URL of a custom blocking page returned with HTTP 403 responses from the Node, for example: `https://example.com/block-page.html`.<br>Default: `null` (uses detailed Wallarm-provided error page if `html_page` is `true`). | No |

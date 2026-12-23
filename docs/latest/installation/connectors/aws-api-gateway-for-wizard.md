@@ -46,17 +46,17 @@ Follow the steps below to set up the connection.
 
 **2. Create a Lambda function**
 
-1. [Open the Functions page](https://us-east-1.console.aws.amazon.com/lambda/home?region=us-east-1#/functions) of the Lambda console and click **Create function**.
+1. [Open the Functions page](https://console.aws.amazon.com/lambda/home#/functions) of the Lambda console and click **Create function**.
 1. Select **Author from scratch**.
 1. Give your function a recognizable name (e.g., `wallarm-api-discovery-connector`).
 1. Choose **Python 3.13** and **x86_64** under "Runtime" and "Architecture", respectively.
-1. Under "Permissions", expand **Change default execution role**, select **Use an existing role**, and then select the IAM role you created in Step 2 (`WallarmAPIDiscoveryLambdaRole`)
+1. Under "Permissions", expand **Change default execution role**, select **Use an existing role**, and then select the IAM role you created in Step 1 (`WallarmAPIDiscoveryLambdaRole`)
 1. Click **Create function**.
 
 **3. Configure the Lambda function**
 
 1. Download the code bundle for Amazon API Gateway from the Wallarm Console.
-1. Extract the code bundle archive, open the `cw-resend-lambda/lambda_function.py` file, and copy its contents.
+1. Extract the code bundle archive, open the `lambda_function.py` file, and copy its contents.
 1. In your Lambda function, go to the **Code** tab and paste the copied code into the "Code source" section.
 1. Click **Deploy**.
 1. Go to the **Configuration** tab → **Environment variables** → **Edit**.
@@ -72,10 +72,15 @@ Follow the steps below to set up the connection.
 
 **4. Configure CloudWatch API logging using the API Gateway console**
 
+The connector reads API Gateway [access logs](https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-access-logging.html). Execution logging is not required.
+
+To configure access logging for a REST API:
+
+1. Make sure that a CloudWatch Logs role ARN is set for API Gateway in your AWS account and in the Region of your API: in the API Gateway console, go to **Settings** → **Logging**. If the **CloudWatch log role ARN** is not set, [create the role and set its ARN](https://docs.aws.amazon.com/apigateway/latest/developerguide/set-up-logging.html#set-up-access-logging-permissions) in the console or with the `aws apigateway update-account` command.
 1. [Go to the API Gateway console](https://console.aws.amazon.com/apigateway).
 1. In the main navigation panel, choose **APIs**, then click the name of your API.
 1. Go to **Stages** → your stage (e.g., `prod`), scroll down to the **Logs and tracing** section, and then click **Edit**.
-1. Under **CloudWatch logs**, select **Errors and info logs** and toggle on **Custom access logging**.
+1. Toggle on **Custom access logging**. You can leave **CloudWatch logs** (execution logging) off.
 1. Under **Access log destination ARN**, specify the ARN of the CloudWatch log group where logs will be written.
 
     If the group does not exist, [create it](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html#:~:text=To%20create%20a%20log%20group,then%20choose%20Create%20log%20group.) and copy the ARN. The ARN has the following format: `arn:aws:logs:region:account-id:log-group:group-name.`
@@ -88,12 +93,14 @@ Follow the steps below to set up the connection.
 
 1. Click **Save**.
 
+For an HTTP API, turn on access logging in **Monitor** → **Logging** → your stage → **Edit** → **Access logging**, as described in the [AWS documentation](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-logging.html). Use the same log group and log format as above.
+
 **5. Connect CloudWatch Logs to Lambda (subscription filter)**
 
-1. [Go to CloudWatch Console](https://eu-north-1.console.aws.amazon.com/cloudwatch/home?region=eu-north-1#) → **Logs** → **Log groups**.
-1. Find and select the log group you have specified in the API Gateway console in Step 3.
+1. [Go to CloudWatch Console](https://console.aws.amazon.com/cloudwatch/) → **Logs** → **Log groups**.
+1. Find and select the log group you have specified in the API Gateway console in Step 4.
 1. Click **Actions** → **Subscription filters** → **Create Lambda subscription filter**.
-1. Select the Lambda function you have created in Step 3 (e.g., `wallarm-api-discovery-connector`).
+1. Select the Lambda function you have created in Step 2 (e.g., `wallarm-api-discovery-connector`).
 1. Under "Log format", select JSON.
 1. You can leave "Subscription filter pattern" empty or [configure filtering](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/FilterAndPatternSyntax.html) if necessary.
 1. Under "Subscription filter name", specify a filter name (e.g., `WallarmFilter`).

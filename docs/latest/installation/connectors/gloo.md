@@ -15,7 +15,7 @@ This guide describes how to secure your APIs managed by [Gloo Gateway (Gloo Edge
 
 To use Wallarm with Gloo, you need to **deploy a Wallarm Node** within your cluster and configure Gloo's `ext_proc` integration to send traffic to the Node over gRPC for analysis.
 
-The Wallarm connector for Gloo Gateway supports only [synchronous (in-line)](../inline/overview.md) traffic analysis:
+The Wallarm connector for Gloo Gateway supports only [synchronous](overview.md#how-it-works) traffic analysis:
 
 ![Gloo with synchronous traffic flow to the Wallarm Node](../../images/waf-installation/gateways/gloo/traffic-flow-sync.png)
 
@@ -48,7 +48,7 @@ Before deploying the connector, make sure that the following requirements are me
 * Outbound access to:
 
     * `https://charts.wallarm.com` to download the Wallarm Helm chart
-    * `https://hub.docker.com/r/wallarm` to download the Docker images required for the deployment
+    * Docker Hub (`https://registry-1.docker.io`, `https://auth.docker.io` and `https://production.cloudfront.docker.com`, see the [Docker allowlist](https://docs.docker.com/desktop/setup/allow-list/)) to download the Docker images required for the deployment
     * `https://us1.api.wallarm.com` or `https://api.wallarm.com` for US/EU Wallarm Cloud
     * IP addresses and their corresponding hostnames (if any) listed below. This is needed for downloading updates to attack detection rules and [API specifications][api-spec-enforcement-docs], as well as retrieving precise IPs for your [allowlisted, denylisted, or graylisted][ip-list-docs] countries, regions, or data centers
 
@@ -204,4 +204,4 @@ To test the functionality of the deployed filter, follow these steps:
 
     ![Attacks in the interface][attacks-in-ui-image]
 
-    If the Wallarm node mode is set to [blocking][filtration-modes-docs] and the traffic flows in-line, the request will also be blocked.
+    If the Wallarm node mode is set to [blocking][filtration-modes-docs], the request will also be blocked.

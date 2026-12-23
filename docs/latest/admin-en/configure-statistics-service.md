@@ -28,6 +28,12 @@ By default, the statistics service is exposed through the `/wallarm-status` endp
     http://127.0.0.8/wallarm-status
     ``` 
 
+    The image does not include `curl`. To request the endpoint inside the container, use `wget`, for example:
+
+    ```bash
+    docker exec <CONTAINER_NAME> wget -qO- http://127.0.0.8/wallarm-status
+    ```
+
     To access it from **outside the container**:
 
     1. Set the `WALLARM_STATUS_ALLOW` environment variable to the CIDR or CIDRs that are allowed to access the endpoint. Separate multiple CIDRs with commas, for example:
@@ -68,17 +74,16 @@ server {
   listen 127.0.0.8:80;
   server_name localhost;
 
-  allow 127.0.0.8/8;   # Access is only available for loopback addresses of the filtering node server
-  # If running the NGINX-based Docker container:
-  # allow 127.0.0.0/8;
+  allow 127.0.0.0/8;   # Access is only available for loopback addresses of the filtering node server
   deny all;
 
   wallarm_mode off;
   disable_acl "on";   # Checking request sources is disabled, denylisted IPs are allowed to request the wallarm-status service. https://docs.wallarm.com/admin-en/configure-parameters-en/#disable_acl
-  wallarm_enable_apifw off;
+  # If running the NGINX-based Docker container:
+  # wallarm_enable_apifw off;
   access_log off;
 
-  location /wallarm-status {
+  location ~/wallarm-status$ {
     wallarm_status on;
   }
 }
@@ -122,7 +127,7 @@ To allow requests from another server:
         ...
         server_name localhost;
 
-        allow 127.0.0.8/8;
+        allow 127.0.0.0/8;
         + allow 10.41.29.0;
         ...
         ```
@@ -183,7 +188,7 @@ To change an IP address and/or port of the statistics service, follow the instru
 
         --8<-- "../include/waf/restart-nginx-4.4-and-above.md"
 === "Docker image"
-    * To change only the default port of the statistics service on an [NGINX-based Docker image](installation-docker-en.md), start the container with the `NGINX_PORT` variable set to the new port. No other changes are required.
+    * To change only the default port of the statistics service on an [NGINX-based Docker image](installation-docker-en.md), start the container with the `NGINX_PORT` variable set to the new port. The node's `wd` service reads the statistics from the fixed `http://127.0.0.8/wallarm-status` endpoint on port `80` (the `extra_scrape_targets` entry in `/opt/wallarm/etc/wd.all.yaml`), so also update this endpoint for the new port. Otherwise, `wd` stops collecting the NGINX statistics.
     * To change both an IP address and port of the statistics service:
 
         1. Prepare the `wallarm-status.conf` file with the new address specified in the `listen` directive:
@@ -194,9 +199,7 @@ To change an IP address and/or port of the statistics service, follow the instru
 
                 server_name localhost;
 
-                allow 127.0.0.8/8;
-                # If running the NGINX-based Docker container:
-                # allow 127.0.0.0/8;
+                allow 127.0.0.0/8;
                 deny all;
 
                 wallarm_mode off;
@@ -235,7 +238,7 @@ To obtain statistics in the Prometheus format from node deployment options that 
         ```diff
         ...
 
-        location /wallarm-status {
+        location ~/wallarm-status$ {
           wallarm_status on;
         }
 

@@ -1,6 +1,6 @@
 # Akamai for wizard
 
-You can connect the Wallarm Edge node to Akamai to inspect traffic in either [synchronous](../inline/overview.md) or [asynchronous](../oob/overview.md) mode - without blocking any requests.
+You can connect the Wallarm Edge node to Akamai to inspect traffic in either [synchronous](overview.md#how-it-works) or [asynchronous](../oob/overview.md) mode - without blocking any requests.
 
 Follow the steps below to set up the connection.
 

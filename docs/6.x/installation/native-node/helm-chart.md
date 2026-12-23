@@ -30,12 +30,12 @@ Deploy the Native Node with Helm chart in the following cases:
 
 The Kubernetes cluster for deploying the Native Node with the Helm chart must meet the following criteria:
 
-* [Helm v3](https://helm.sh/) package manager installed.
+* [Helm](https://helm.sh/) v3 or later package manager installed.
 * Inbound access from your API gateway or CDN where your APIs are running.
 * Outbound access to:
 
     * `https://charts.wallarm.com` to download the Wallarm Helm chart
-    * `https://hub.docker.com/r/wallarm` to download the Docker images required for the deployment
+    * Docker Hub (`https://registry-1.docker.io`, `https://auth.docker.io` and `https://production.cloudfront.docker.com`, see the [Docker allowlist](https://docs.docker.com/desktop/enterprise/allow-list/)) to download the Wallarm Docker images required for the deployment
     * `https://us1.api.wallarm.com` or `https://api.wallarm.com` for US/EU Wallarm Cloud
     * IP addresses and their corresponding hostnames (if any) listed below. This is needed for downloading updates to attack detection rules and [API specifications][api-spec-enforcement-docs], as well as retrieving precise IPs for your [allowlisted, denylisted, or graylisted][ip-list-docs] countries, regions, or data centers
 
@@ -45,7 +45,7 @@ The Kubernetes cluster for deploying the Native Node with the Helm chart must me
 
 ## Limitations
 
-* A **trusted** SSL/TLS certificate is required for the Node instance domain. Self-signed certificates are not yet supported.
+* A **trusted** SSL/TLS certificate is required for the Node instance domain. A self-signed certificate works only with clients that you configure to trust its CA, such as Envoy in the [Istio connector](../connectors/istio.md).
 * [Custom blocking page and blocking code](../../admin-en/configuration-guides/configure-block-page-and-code.md) configurations are not yet supported.
 * [Rate limiting](../../user-guides/rules/rate-limiting.md) by the Wallarm rule is not supported.
 
@@ -88,21 +88,18 @@ helm repo update wallarm
                     enabled: true
                     issuerRef:
                       # The name of the cert-manager Issuer or ClusterIssuer
-                      name: letsencrypt-prod
+                      name: my-ca-issuer
                       # If it is Issuer (namespace-scoped) or ClusterIssuer (cluster-wide)
                       kind: ClusterIssuer
-                route_config:
-                  routes:
-                    - host: "<WALLARM_NODE_FQDN>"
             processing:
               service:
                 type: LoadBalancer
             ```
 
-            !!! note "DNS and certificate generation"
-                When you deploy the Wallarm service ([step 4](#4-deploy-the-wallarm-service)), `cert-manager` will try to issue the certificate immediately. Make sure you explicitly set `config.connector.route_config.routes[].host` to `<WALLARM_NODE_FQDN>` in `values.yaml`. Otherwise, certificate generation may fail because the default host can resolve to the internal service name (`native-processing`).
-                
-                After deployment, get the external IP from the load balancer, add the DNS record ([step 5](#5-configure-dns-access-to-the-wallarm-node)), and `cert-manager` will retry and issue the certificate.
+            !!! warning "Certificate names"
+                The chart requests the certificate only for the in-cluster names of the Node service: `native-processing`, `native-processing.<NAMESPACE>.svc` and `native-processing.<NAMESPACE>`. Use an issuer that can sign these names, for example a cert-manager [CA issuer](https://cert-manager.io/docs/configuration/ca/). An ACME issuer such as Let's Encrypt cannot issue this certificate. If you omit `issuerRef`, the chart creates its own self-signed CA and issues the certificate from it.
+
+                The certificate does not cover the load balancer domain. If clients connect to the Node by this domain, use the `existingSecret` or `customSecret` option with a certificate issued for the domain.
 
         === "existingSecret"
             You can pull SSL/TLS certificate from an existing Kubernetes secrets in the same namespace.
@@ -169,21 +166,18 @@ helm repo update wallarm
                     enabled: true
                     issuerRef:
                       # The name of the cert-manager Issuer or ClusterIssuer
-                      name: letsencrypt-prod
+                      name: my-ca-issuer
                       # If it is Issuer (namespace-scoped) or ClusterIssuer (cluster-wide)
                       kind: ClusterIssuer
-                route_config:
-                  routes:
-                    - host: "<WALLARM_NODE_FQDN>"
             processing:
               service:
                 type: LoadBalancer
             ```
 
-            !!! note "DNS and certificate generation"
-                When you deploy the Wallarm service ([step 4](#4-deploy-the-wallarm-service)), `cert-manager` will try to issue the certificate immediately. Make sure you explicitly set `config.connector.route_config.routes[].host` to `<WALLARM_NODE_FQDN>` in `values.yaml`. Otherwise, certificate generation may fail because the default host can resolve to the internal service name (`native-processing`).
-                
-                After deployment, get the external IP from the load balancer, add the DNS record ([step 5](#5-configure-dns-access-to-the-wallarm-node)), and `cert-manager` will retry and issue the certificate.
+            !!! warning "Certificate names"
+                The chart requests the certificate only for the in-cluster names of the Node service: `native-processing`, `native-processing.<NAMESPACE>.svc` and `native-processing.<NAMESPACE>`. Use an issuer that can sign these names, for example a cert-manager [CA issuer](https://cert-manager.io/docs/configuration/ca/). An ACME issuer such as Let's Encrypt cannot issue this certificate. If you omit `issuerRef`, the chart creates its own self-signed CA and issues the certificate from it.
+
+                The certificate does not cover the load balancer domain. If clients connect to the Node by this domain, use the `existingSecret` or `customSecret` option with a certificate issued for the domain.
 
         === "existingSecret"
             You can pull SSL/TLS certificate from an existing Kubernetes secrets in the same namespace.
@@ -240,21 +234,18 @@ helm repo update wallarm
                     enabled: true
                     issuerRef:
                       # The name of the cert-manager Issuer or ClusterIssuer
-                      name: letsencrypt-prod
+                      name: my-ca-issuer
                       # If it is Issuer (namespace-scoped) or ClusterIssuer (cluster-wide)
                       kind: ClusterIssuer
-                route_config:
-                  routes:
-                    - host: "<WALLARM_NODE_FQDN>"
             processing:
               service:
                 type: ClusterIP
             ```
 
-            !!! note "DNS and certificate generation"
-                When you deploy the Wallarm service ([step 4](#4-deploy-the-wallarm-service)), `cert-manager` will try to issue the certificate immediately. Make sure you explicitly set `config.connector.route_config.routes[].host` to `<WALLARM_NODE_FQDN>` in `values.yaml`. Otherwise, certificate generation may fail because the default host can resolve to the internal service name (`native-processing`).
-                
-                After deployment, complete [step 5](#5-configure-dns-access-to-the-wallarm-node) so that the FQDN resolves to the Node. `cert-manager` will then retry and issue the certificate.
+            !!! warning "Certificate names"
+                The chart requests the certificate only for the in-cluster names of the Node service: `native-processing`, `native-processing.<NAMESPACE>.svc` and `native-processing.<NAMESPACE>`. Use an issuer that can sign these names, for example a cert-manager [CA issuer](https://cert-manager.io/docs/configuration/ca/). An ACME issuer such as Let's Encrypt cannot issue this certificate. If you omit `issuerRef`, the chart creates its own self-signed CA and issues the certificate from it.
+
+                Configure Envoy to connect to `native-processing.<NAMESPACE>.svc` and to trust the CA of the issuer. The CoreDNS rewrite from [step 5](#5-configure-dns-access-to-the-wallarm-node) is not needed in this case.
 
         === "existingSecret"
             You can pull SSL/TLS certificate from an existing Kubernetes secrets in the same namespace.
@@ -325,9 +316,9 @@ helm repo update wallarm
     Create a CoreDNS rewrite rule to map your public domain (used in the certificate) to the Node's internal service address:
 
     ```bash
-    # This assumes you installed the Native Node in the default namespace: wallarm
+    # This assumes you installed the Native Node in the wallarm-node namespace (step 4)
     # Replace <DOMAIN_NAME> with the domain name used in your certificate
-    # Example: wallarm-node.corp.com -> native-processing.wallarm.svc.cluster.local
+    # Example: wallarm-node.corp.com -> native-processing.wallarm-node.svc.cluster.local
 
     kubectl patch configmap coredns -n kube-system --patch='
     data:
@@ -343,7 +334,7 @@ helm repo update wallarm
               fallthrough in-addr.arpa ip6.arpa
               ttl 30
             }
-            rewrite name <DOMAIN_NAME> native-processing.wallarm.svc.cluster.local
+            rewrite name <DOMAIN_NAME> native-processing.wallarm-node.svc.cluster.local
             prometheus :9153
             forward . /etc/resolv.conf {
               max_concurrent 1000
@@ -357,6 +348,9 @@ helm repo update wallarm
     ```
 
     This configuration ensures that all in-cluster requests to `<DOMAIN_NAME>` resolve to the Wallarm Node's internal `ClusterIP` service while keeping traffic entirely within the cluster.
+
+    !!! info "AKS and GKE"
+        The patch edits the `coredns` ConfigMap directly. On AKS, the main CoreDNS configuration cannot be modified: add the rewrite rule to the `coredns-custom` ConfigMap as described in the [Microsoft documentation](https://learn.microsoft.com/en-us/azure/aks/coredns-custom#configure-dns-name-rewrites). GKE uses kube-dns or Cloud DNS instead of CoreDNS, see the [Google Cloud documentation](https://cloud.google.com/kubernetes-engine/docs/concepts/service-discovery).
 
 ### 6. Apply Wallarm code to an API management service
 
