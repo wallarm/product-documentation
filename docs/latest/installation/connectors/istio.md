@@ -231,6 +231,9 @@ kubectl apply -f <ENVOYFILTER_FILE_NAME>.yaml
 
 #### If your Wallarm Node is internal (`ClusterIP`)
 
+!!! info "Several Node instances"
+    With a `ClusterIP` service, Envoy sees all Node instances as one endpoint, so instances added during scaling may receive little or no traffic. If you run several instances or use autoscaling, see [Load balancing across Node instances](#load-balancing-across-node-instances).
+
 === "Synchronous analysis"
     ```yaml hl_lines="11 26 31-32 52-53 62"
     apiVersion: v1
@@ -766,6 +769,7 @@ If you are running Envoy outside Istio, insert the filter and cluster directly i
     - ...
     - name: wallarm_cluster
       connect_timeout: 30s
+      type: STRICT_DNS
       load_assignment:
         cluster_name: wallarm_cluster
         endpoints: # Wallarm Node endpoint
@@ -828,6 +832,58 @@ ulimit -n
 ```
 
 For containerized deployments, set `LimitNOFILE` in the systemd unit, or configure the appropriate pod/container resource limits in your orchestrator.
+
+### Load balancing across Node instances
+
+Envoy sends each request to the Wallarm Node as a separate gRPC stream and keeps the underlying HTTP/2 connections open. If the Node address in `wallarm_cluster` resolves to a single IP address, such as a `ClusterIP` service or a Layer 4 load balancer, Envoy treats all Node instances as one endpoint. The open connections stay on the same instances, so instances added during scaling may receive little or no traffic.
+
+To view the endpoints that Envoy uses in Istio, run:
+
+```
+istioctl proxy-config endpoints <INGRESS_POD> -n istio-system --cluster wallarm_cluster
+```
+
+If the command returns one endpoint while several Node instances are running, use one of the options below.
+
+#### Node in the same Kubernetes cluster
+
+We recommend pointing `wallarm_cluster` to a headless service. With `type: STRICT_DNS`, Envoy then discovers the IP address of every ready Node pod and balances requests between the pods. Envoy detects new pods when it refreshes DNS, every 5 seconds by default.
+
+The [Native Node Helm chart](../native-node/helm-chart.md) creates the `processing-discovery` headless service if `processing.replicaCount` is greater than 1 or `processing.autoscaling.enabled` is `true`. Set its address and the port of the Node pods, `18443`, in the cluster configuration:
+
+```yaml
+name: wallarm_cluster
+type: STRICT_DNS
+lb_policy: LEAST_REQUEST
+load_assignment:
+  cluster_name: wallarm_cluster
+  endpoints:
+  - lb_endpoints:
+    - endpoint:
+        address:
+          socket_address:
+            address: processing-discovery.<NODE_NAMESPACE>.svc.cluster.local
+            port_value: 18443
+# ... rest of the cluster configuration
+```
+
+The port of the `native-processing` service does not apply to the headless service. Do not change `match_subject_alt_names`: it must still match the domain in the Node certificate.
+
+#### Node behind a load balancer or `ClusterIP` service
+
+If Envoy cannot reach the Node pods directly, limit the lifetime of its connections to the Node. In the cluster configuration, replace `http2_protocol_options: {}` with the following block:
+
+```yaml
+typed_extension_protocol_options:
+  envoy.extensions.upstreams.http.v3.HttpProtocolOptions:
+    "@type": type.googleapis.com/envoy.extensions.upstreams.http.v3.HttpProtocolOptions
+    common_http_protocol_options:
+      max_connection_duration: 300s
+    explicit_http_config:
+      http2_protocol_options: {} # must be set for enabling http2
+```
+
+When a connection reaches `max_connection_duration`, Envoy completes the active requests on it and sends new requests over a new connection, which can reach another Node instance. Traffic spreads gradually and less evenly than with a headless service. Tune the value to how quickly new instances must start receiving traffic.
 
 ### Behavior under saturation
 
