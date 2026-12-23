@@ -214,11 +214,19 @@ The current version can be found in `wallarm-main`/`wallarm-sp` → `bundle.json
 
 ## Traefik
 
+[How to upgrade](traefik.md#upgrading-the-wallarm-traefik-connector)
+
+The current version is the `wallarm-traefik-connector` chart version shown by `helm list -n traefik`.
+
 | Plugin version      | [Native Node version](../../updating-migrating/native-node/node-artifact-versions.md) |
 | ------------------- | ------------------- |
-| 1.0.x               | 0.25.8 and higher   |
+| 0.2.x and higher    | 0.25.8 and higher   |
 
-### 1.0.0 (2026-09-09)
+### 0.3.0 (2026-12-23)
+
+* Published in the Wallarm Helm repository `https://charts.wallarm.com` as the `wallarm-traefik-connector` chart, see the [deployment instructions](traefik.md#2-deploy-the-connector)
+
+### 0.2.0 (2026-09-09)
 
 * [Initial release](traefik.md)
 

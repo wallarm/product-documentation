@@ -34,7 +34,7 @@ To proceed with the deployment, ensure that the following requirements are met:
 * Traefik 2.x or 3.x deployed in a Kubernetes cluster and managing your API traffic, installed with the official [Traefik Helm chart](https://github.com/traefik/traefik-helm-chart)
 * [Helm v3](https://helm.sh/) package manager
 * Wallarm Native Node 0.25.8 or later. Earlier Node versions do not accept the `traefik` connector type
-* Access to `https://charts.wallarm.com` to add the Wallarm Helm chart
+* Access to `https://charts.wallarm.com` to add the Wallarm Helm charts
 * Access to the Wallarm repositories on Docker Hub `https://hub.docker.com/r/wallarm`
 * Access to `https://us1.api.wallarm.com` (US Wallarm Cloud) or `https://api.wallarm.com` (EU Wallarm Cloud)
 * **Administrator** access to Wallarm Console for [US Cloud](https://us1.my.wallarm.com/) or [EU Cloud](https://my.wallarm.com/)
@@ -44,7 +44,7 @@ To proceed with the deployment, ensure that the following requirements are met:
 To secure APIs managed by Traefik, follow these steps:
 
 1. Deploy the Wallarm Native Node service in your Kubernetes cluster.
-1. Obtain the Wallarm Traefik connector, deploy it, load the plugin into Traefik, and attach the middleware to the Ingress resources you want to analyze.
+1. Deploy the Wallarm Traefik connector from the Wallarm Helm repository, load the plugin into Traefik, and attach the middleware to the Ingress resources you want to analyze.
 
 ### 1. Deploy a Wallarm Native Node
 
@@ -62,16 +62,14 @@ The connector-server endpoint defaults to `http://native-processing.wallarm-node
 
 For the full set of deployment and configuration options, see the [Native Node Helm chart instructions](../native-node/helm-chart.md).
 
-### 2. Obtain the Wallarm Traefik connector
+### 2. Deploy the connector
 
-Contact [support@wallarm.com](mailto:support@wallarm.com) to obtain the Wallarm Traefik connector code bundle.
-
-### 3. Deploy the connector
-
-Install the connector chart, which creates the plugin ConfigMap and the Traefik `Middleware` resource:
+The connector is published in the Wallarm Helm repository as the `wallarm-traefik-connector` chart. The chart creates the plugin ConfigMap and the Traefik `Middleware` resource. Install it in the namespace where Traefik runs (`traefik` in this example), because the Traefik pod mounts the plugin ConfigMap:
 
 ```bash
-helm install wallarm-traefik-connector ./charts/wallarm-traefik-connector \
+helm repo add wallarm https://charts.wallarm.com
+helm repo update wallarm
+helm install wallarm-traefik-connector wallarm/wallarm-traefik-connector \
   -n traefik \
   --set nodeURL=http://native-processing.wallarm-node.svc.cluster.local:5000 \
   --set mode=block
@@ -79,16 +77,37 @@ helm install wallarm-traefik-connector ./charts/wallarm-traefik-connector \
 
 Set `mode` to `block` to wait for Node verdicts and enforce them, or to `oob` for out-of-band analysis.
 
-### 4. Load the plugin into Traefik
+### 3. Load the plugin into Traefik
 
-Apply the values file supplied with the connector bundle to register the plugin with Traefik. It mounts the plugin ConfigMap into the Traefik pod:
+To register the plugin with Traefik and mount the plugin ConfigMap into the Traefik pod, save the following values as `wallarm-traefik-values.yaml`:
+
+```yaml
+additionalArguments:
+  - "--experimental.localplugins.wallarm.modulename=github.com/wallarm/traefik-plugin"
+deployment:
+  additionalVolumes:
+    - name: wallarm-plugin
+      configMap:
+        name: wallarm-traefik-plugin
+additionalVolumeMounts:
+  - name: wallarm-plugin
+    mountPath: /plugins-local/src/github.com/wallarm/traefik-plugin
+    readOnly: true
+```
+
+If you changed `plugin.configMapName` in the connector chart, use that name in `configMap.name`.
+
+Upgrade the Traefik release with these values:
 
 ```bash
 helm upgrade traefik traefik/traefik -n traefik --reuse-values \
-  -f examples/traefik-values.yaml
+  -f wallarm-traefik-values.yaml
 ```
 
-### 5. Protect an Ingress
+!!! warning "Helm replaces list values"
+    Helm replaces lists instead of merging them. If your Traefik release already sets `additionalArguments`, `deployment.additionalVolumes`, or `additionalVolumeMounts`, add your existing entries to `wallarm-traefik-values.yaml` before the upgrade.
+
+### 4. Protect an Ingress
 
 Attach the Wallarm middleware to the Ingress resources you want to analyze:
 
@@ -165,16 +184,18 @@ To test the functionality of the deployed connector, follow these steps:
 
 To upgrade the deployed connector:
 
-1. Contact [support@wallarm.com](mailto:support@wallarm.com) to obtain the updated Wallarm Traefik connector code bundle.
-1. Upgrade the connector chart, which refreshes the plugin ConfigMap:
+1. Upgrade the connector chart to its latest version from the Wallarm Helm repository. The upgrade refreshes the plugin ConfigMap:
 
     ```
-    helm upgrade wallarm-traefik-connector ./charts/wallarm-traefik-connector -n traefik --reuse-values
+    helm repo update wallarm
+    helm upgrade wallarm-traefik-connector wallarm/wallarm-traefik-connector -n traefik --reuse-values
     ```
 1. Restart Traefik so that it reloads the plugin source:
 
     ```
     kubectl rollout restart deployment/traefik -n traefik
     ```
+
+For the connector versions and the Native Node versions they require, see the [connector code bundle changelog](code-bundle-inventory.md#traefik).
 
 Connector upgrades may require a Wallarm node upgrade, especially for major version updates. See the [Wallarm Native Node changelog](../../updating-migrating/native-node/node-artifact-versions.md) for release updates and upgrade instructions. Regular node updates are recommended to avoid deprecation and simplify future upgrades.
