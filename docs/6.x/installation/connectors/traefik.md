@@ -31,7 +31,7 @@ This connector is the optimal choice when you need protection for APIs exposed t
 
 To proceed with the deployment, ensure that the following requirements are met:
 
-* Traefik 2.x or 3.x deployed in a Kubernetes cluster and managing your API traffic, installed with the official [Traefik Helm chart](https://github.com/traefik/traefik-helm-chart)
+* Traefik 2.10 or later (3.x included) deployed in a Kubernetes cluster and managing your API traffic, installed with the official [Traefik Helm chart](https://github.com/traefik/traefik-helm-chart)
 * [Helm v3](https://helm.sh/) package manager
 * Wallarm Native Node 0.25.8 or later. Earlier Node versions do not accept the `traefik` connector type
 * Access to `https://charts.wallarm.com` to add the Wallarm Helm charts
