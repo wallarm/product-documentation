@@ -41,7 +41,7 @@ In an Out-of-Band (OOB) setup, the platform that already handles your API traffi
 
 ![Out-of-Band with the gateway, CDN, or traffic mirror selector](../images/quickstart/free-trial-out-of-band.png)
 
-The trial supports the following platforms. Amazon API Gateway and eBPF in Kubernetes give API Discovery only: Wallarm builds your API inventory from their traffic but does not look for attacks in it.
+The trial supports the following platforms. Amazon API Gateway gives API Discovery only: Wallarm builds your API inventory from its traffic but does not look for attacks in it.
 
 | Platform | Hosted by Wallarm: Security Edge | Self-hosted: your infrastructure |
 | --- | --- | --- |
@@ -57,7 +57,6 @@ The trial supports the following platforms. Amazon API Gateway and eBPF in Kuber
 | [Amazon CloudFront](../installation/connectors/aws-lambda.md) | Yes | Yes |
 | [Cloudflare](../installation/connectors/cloudflare.md) | Yes | Yes |
 | [Fastly](../installation/connectors/fastly.md) | Yes | Yes |
-| [eBPF in Kubernetes](../installation/oob/ebpf/deployment.md) (API Discovery only) | No | Yes |
 | [TCP traffic mirror](../installation/oob/tcp-traffic-mirror/deployment.md) | No | Yes |
 
 With **Hosted by Wallarm: Security Edge**, Wallarm hosts the Node in AWS, in the region that serves your Wallarm Cloud, as a [Security Edge connector](../installation/security-edge/se-connector.md). You only change your platform: download the Wallarm code for it and install that code. With **Self-hosted: your infrastructure**, you install the Node, yourself or with an AI agent that has access to that machine or cluster.
