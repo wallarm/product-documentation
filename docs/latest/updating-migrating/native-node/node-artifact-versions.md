@@ -12,6 +12,20 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 
 [How to upgrade](all-in-one.md)
 
+### 0.26.1 (2026-12-28)
+
+* Bumped the base components to NGINX Node 7.2.0
+* Bumped Go version to 1.26.12
+* Bumped golang.org/x/net to 0.64.0
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-97044](https://nvd.nist.gov/vuln/detail/CVE-2026-97044)
+    * [CVE-2026-97047](https://nvd.nist.gov/vuln/detail/CVE-2026-97047)
+    * [CVE-2026-97048](https://nvd.nist.gov/vuln/detail/CVE-2026-97048)
+    * [CVE-2026-97049](https://nvd.nist.gov/vuln/detail/CVE-2026-97049)
+    * [CVE-2026-128085](https://nvd.nist.gov/vuln/detail/CVE-2026-128085)
+    * [CVE-2026-128086](https://nvd.nist.gov/vuln/detail/CVE-2026-128086)
+
 ### 0.25.14 (2026-12-08)
 
 * Fixed excessive memory consumption of [per-host statistics](../../installation/native-node/all-in-one-conf.md#metricsper_host_stats) on nodes with many CPUs — the 2048-host limit now applies to the node as a whole instead of to each worker
@@ -391,6 +405,23 @@ The Helm chart for the Native Node is used for self-hosted node deployments with
 
 [How to upgrade](helm-chart.md)
 
+### 0.26.1 (2026-12-28)
+
+* Bumped the base components to NGINX Node 7.2.0
+* Bumped Go version to 1.26.12
+* Bumped golang.org/x/net to 0.64.0
+* Bumped BusyBox in the Helm chart's helper image to 1.37.0-r34
+* Fixed security vulnerabilities:
+
+    * [CVE-2025-60876](https://nvd.nist.gov/vuln/detail/CVE-2025-60876)
+    * [CVE-2026-124747](https://nvd.nist.gov/vuln/detail/CVE-2026-124747)
+    * [CVE-2026-97044](https://nvd.nist.gov/vuln/detail/CVE-2026-97044)
+    * [CVE-2026-97047](https://nvd.nist.gov/vuln/detail/CVE-2026-97047)
+    * [CVE-2026-97048](https://nvd.nist.gov/vuln/detail/CVE-2026-97048)
+    * [CVE-2026-97049](https://nvd.nist.gov/vuln/detail/CVE-2026-97049)
+    * [CVE-2026-128085](https://nvd.nist.gov/vuln/detail/CVE-2026-128085)
+    * [CVE-2026-128086](https://nvd.nist.gov/vuln/detail/CVE-2026-128086)
+
 ### 0.25.14 (2026-12-08)
 
 * Fixed excessive memory consumption of [per-host statistics](../../installation/native-node/all-in-one-conf.md#metricsper_host_stats) on nodes with many CPUs — the 2048-host limit now applies to the node as a whole instead of to each worker
@@ -751,6 +782,20 @@ The Helm chart for the Native Node is used for self-hosted node deployments with
 The Docker image for the Native Node is used for self-hosted node deployment with the [connectors](../../installation/nginx-native-node-internals.md#connectors_1).
 
 [How to upgrade](docker-image.md)
+
+### 0.26.1 (2026-12-28)
+
+* Bumped the base components to NGINX Node 7.2.0
+* Bumped Go version to 1.26.12
+* Bumped golang.org/x/net to 0.64.0
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-97044](https://nvd.nist.gov/vuln/detail/CVE-2026-97044)
+    * [CVE-2026-97047](https://nvd.nist.gov/vuln/detail/CVE-2026-97047)
+    * [CVE-2026-97048](https://nvd.nist.gov/vuln/detail/CVE-2026-97048)
+    * [CVE-2026-97049](https://nvd.nist.gov/vuln/detail/CVE-2026-97049)
+    * [CVE-2026-128085](https://nvd.nist.gov/vuln/detail/CVE-2026-128085)
+    * [CVE-2026-128086](https://nvd.nist.gov/vuln/detail/CVE-2026-128086)
 
 ### 0.25.14 (2026-12-08)
 
