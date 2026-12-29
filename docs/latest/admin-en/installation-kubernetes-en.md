@@ -122,7 +122,7 @@ Generate a [Node API token][node-token-types]:
 1. Install the Wallarm packages:
 
     ```bash
-    helm install --version 7.1.15 <RELEASE_NAME> wallarm/wallarm-ingress -n <KUBERNETES_NAMESPACE> -f <PATH_TO_VALUES>
+    helm install --version 7.2.0 <RELEASE_NAME> wallarm/wallarm-ingress -n <KUBERNETES_NAMESPACE> -f <PATH_TO_VALUES>
     ```
 
     * `<RELEASE_NAME>` is the name for the Helm release of the Ingress controller chart
@@ -338,6 +338,31 @@ Below is the recommended custom SCC for the Wallarm NGINX Ingress Controller.
     ```
 
 The expected output is `wallarm-ingress-controller`.
+
+## Upgrading the controller
+
+`helm upgrade` does not update Custom Resource Definitions (CRDs). To use the settings added in the new version, such as the `connectionLimit` policy, apply the CRDs of the new chart version before you upgrade the release:
+
+1. Update the Wallarm chart repository and download the new chart:
+
+    ```bash
+    helm repo update wallarm
+    helm pull wallarm/wallarm-ingress --version 7.2.0 --untar
+    ```
+
+1. Apply the CRDs:
+
+    ```bash
+    kubectl apply -f wallarm-ingress/crds/
+    ```
+
+    You can ignore the warnings about the missing `kubectl.kubernetes.io/last-applied-configuration` annotation. `kubectl` adds it automatically.
+
+1. Upgrade the release:
+
+    ```bash
+    helm upgrade <RELEASE_NAME> wallarm/wallarm-ingress --version 7.2.0 -n <KUBERNETES_NAMESPACE> -f <PATH_TO_VALUES>
+    ```
 
 ## Monitoring
 

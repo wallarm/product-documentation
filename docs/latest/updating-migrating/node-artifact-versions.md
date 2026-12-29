@@ -10,6 +10,17 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 
 [How to migrate from previous all-in-one installer version](all-in-one.md)
 
+### 7.2.0 (2026-12-28)
+
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-97044](https://nvd.nist.gov/vuln/detail/CVE-2026-97044)
+    * [CVE-2026-97047](https://nvd.nist.gov/vuln/detail/CVE-2026-97047)
+    * [CVE-2026-97048](https://nvd.nist.gov/vuln/detail/CVE-2026-97048)
+    * [CVE-2026-97049](https://nvd.nist.gov/vuln/detail/CVE-2026-97049)
+    * [CVE-2026-128085](https://nvd.nist.gov/vuln/detail/CVE-2026-128085)
+    * [CVE-2026-128086](https://nvd.nist.gov/vuln/detail/CVE-2026-128086)
+
 ### 7.1.15 (2026-12-17)
 
 * Minor improvements to NGINX patch handling
@@ -155,6 +166,25 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 ## Helm chart for Wallarm NGINX Ingress controller
 
 [How to upgrade](ingress-controller.md)
+
+### 7.2.0 (2026-12-28)
+
+* Updated the F5 NGINX Ingress Controller upstream from `5.5.4` to [`5.8.2`](https://github.com/nginx/kubernetes-ingress/releases/tag/v5.8.2)
+* Changed the Policy Custom Resource Definition — to use new settings such as `connectionLimit`, [apply the new CRDs](../admin-en/installation-kubernetes-en.md#upgrading-the-controller) when upgrading the chart
+* Fixed security vulnerabilities:
+
+    * [CVE-2025-60876](https://nvd.nist.gov/vuln/detail/CVE-2025-60876)
+    * [CVE-2026-38753](https://nvd.nist.gov/vuln/detail/CVE-2026-38753)
+    * [CVE-2026-38754](https://nvd.nist.gov/vuln/detail/CVE-2026-38754)
+    * [CVE-2026-38755](https://nvd.nist.gov/vuln/detail/CVE-2026-38755)
+    * [CVE-2026-124747](https://nvd.nist.gov/vuln/detail/CVE-2026-124747)
+    * [CVE-2026-97044](https://nvd.nist.gov/vuln/detail/CVE-2026-97044)
+    * [CVE-2026-97047](https://nvd.nist.gov/vuln/detail/CVE-2026-97047)
+    * [CVE-2026-97048](https://nvd.nist.gov/vuln/detail/CVE-2026-97048)
+    * [CVE-2026-97049](https://nvd.nist.gov/vuln/detail/CVE-2026-97049)
+    * [CVE-2026-128085](https://nvd.nist.gov/vuln/detail/CVE-2026-128085)
+    * [CVE-2026-128086](https://nvd.nist.gov/vuln/detail/CVE-2026-128086)
+    * [CVE-2026-97050](https://nvd.nist.gov/vuln/detail/CVE-2026-97050)
 
 ### 7.1.15 (2026-12-17)
 
@@ -369,6 +399,22 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 
 [How to upgrade](docker-container.md)
 
+### 7.2.0 (2026-12-28)
+
+* Fixed security vulnerabilities:
+
+    * [CVE-2025-60876](https://nvd.nist.gov/vuln/detail/CVE-2025-60876)
+    * [CVE-2026-38753](https://nvd.nist.gov/vuln/detail/CVE-2026-38753)
+    * [CVE-2026-38754](https://nvd.nist.gov/vuln/detail/CVE-2026-38754)
+    * [CVE-2026-38755](https://nvd.nist.gov/vuln/detail/CVE-2026-38755)
+    * [CVE-2026-124747](https://nvd.nist.gov/vuln/detail/CVE-2026-124747)
+    * [CVE-2026-97044](https://nvd.nist.gov/vuln/detail/CVE-2026-97044)
+    * [CVE-2026-97047](https://nvd.nist.gov/vuln/detail/CVE-2026-97047)
+    * [CVE-2026-97048](https://nvd.nist.gov/vuln/detail/CVE-2026-97048)
+    * [CVE-2026-97049](https://nvd.nist.gov/vuln/detail/CVE-2026-97049)
+    * [CVE-2026-128085](https://nvd.nist.gov/vuln/detail/CVE-2026-128085)
+    * [CVE-2026-128086](https://nvd.nist.gov/vuln/detail/CVE-2026-128086)
+
 ### 7.1.15 (2026-12-17)
 
 * Minor improvements to NGINX patch handling
@@ -548,6 +594,17 @@ History of all-in-one installer updates simultaneously applies to its x86_64 and
 ## Amazon Machine Image (AMI)
 
 [How to upgrade](cloud-image.md)
+
+### 7.2.0 (2026-12-28)
+
+* Fixed security vulnerabilities:
+
+    * [CVE-2026-97044](https://nvd.nist.gov/vuln/detail/CVE-2026-97044)
+    * [CVE-2026-97047](https://nvd.nist.gov/vuln/detail/CVE-2026-97047)
+    * [CVE-2026-97048](https://nvd.nist.gov/vuln/detail/CVE-2026-97048)
+    * [CVE-2026-97049](https://nvd.nist.gov/vuln/detail/CVE-2026-97049)
+    * [CVE-2026-128085](https://nvd.nist.gov/vuln/detail/CVE-2026-128085)
+    * [CVE-2026-128086](https://nvd.nist.gov/vuln/detail/CVE-2026-128086)
 
 ### 7.1.15 (2026-12-17)
 

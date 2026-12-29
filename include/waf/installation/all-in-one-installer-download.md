@@ -7,9 +7,9 @@ To download all-in-one Wallarm installation script, execute the command:
 
 === "x86_64 version"
     ```bash
-    curl -O https://meganode.wallarm.com/7.1/wallarm-7.1.15.x86_64-glibc.sh
+    curl -O https://meganode.wallarm.com/7.2/wallarm-7.2.0.x86_64-glibc.sh
     ```
 === "ARM64 version"
     ```bash
-    curl -O https://meganode.wallarm.com/7.1/wallarm-7.1.15.aarch64-glibc.sh
+    curl -O https://meganode.wallarm.com/7.2/wallarm-7.2.0.aarch64-glibc.sh
     ```
