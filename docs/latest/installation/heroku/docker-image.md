@@ -135,11 +135,6 @@ To deploy Wallarm's Docker image on Heroku, start by creating the necessary conf
 
     log "Script execution started."
 
-    # Ensure necessary directories exist
-    log "Ensuring necessary directories exist for supervisord."
-    mkdir -p /opt/wallarm/var/log/wallarm
-    mkdir -p /opt/wallarm/run/supervisor
-
     if [ ! -z "$WALLARM_API_TOKEN" ]; then
         log "WALLARM_API_TOKEN is set, checking configuration."
         if [[ $DYNO == web.* ]]; then
@@ -154,10 +149,6 @@ To deploy Wallarm's Docker image on Heroku, start by creating the necessary conf
             fi
             set +a
 
-            # Register Wallarm node in the Cloud
-            log "Registering Wallarm node in the cloud."
-            /opt/wallarm/register-node
-
             # Configure PORT in nginx config
             log "Replacing \$PORT in Nginx configuration with value $PORT."
             sed -i "s/\$PORT/${PORT}/g" /etc/nginx/nginx.conf
@@ -171,40 +162,39 @@ To deploy Wallarm's Docker image on Heroku, start by creating the necessary conf
                     exit 1
             fi
 
-            # Export $PORT as $NGINX_PORT (required for the `export-metrics` script)
+            # Export $PORT as $NGINX_PORT (wd uses it to read the NGINX node statistics)
             log "Exporting PORT as NGINX_PORT for Wallarm metrics."
             export NGINX_PORT="$PORT"
 
-            # Start all Wallarm services and NGINX under supervisord
-            log "Starting all Wallarm services and NGINX under supervisord."
-            /opt/wallarm/usr/bin/python3.10 /opt/wallarm/usr/bin/supervisord -c /opt/wallarm/etc/supervisord.conf --loglevel=debug
-            # Check if supervisord started successfully
-            log "Checking if supervisord process is running."
-            if pgrep -f "supervisord" > /dev/null; then
-                log "supervisord process started successfully."
-            else
-                log "Failed to start supervisord process!" "ERROR"
+            # Start wd in background: it registers the node in the Cloud, downloads the node data,
+            # and then starts all Wallarm services and NGINX
+            log "Starting all Wallarm services and NGINX under wd."
+            /opt/wallarm/usr/bin/wd -c /opt/wallarm/etc/wd.yaml &
+            WD_PID=$!
+
+            # Wait until the node is ready. Check the state and not only the HTTP code:
+            # /ready also returns 200 in the "fallback" state, in which NGINX is not started
+            log "Waiting up to 50s for the Wallarm node to become ready."
+            ready=""
+            for _ in $(seq 1 50); do
+                if curl -s http://127.0.0.1:9446/ready | grep -q '"state":"ready"'; then
+                    ready="true"
+                    break
+                fi
+                if ! kill -0 "$WD_PID" 2>/dev/null; then
+                    log "wd process exited!" "ERROR"
+                    break
+                fi
+                sleep 1
+            done
+
+            # Print the status of all services managed by wd
+            /opt/wallarm/usr/bin/wd ctl status || true
+
+            if [ -z "$ready" ]; then
+                log "Wallarm node did not become ready!" "ERROR"
                 exit 1
             fi
-
-            # Check the status of services managed by supervisord
-            log "Checking the status of all services managed by supervisord every 10s during 3 minutes."
-            timeout=0
-
-            while (/opt/wallarm/usr/bin/supervisorctl -c /opt/wallarm/etc/supervisord.conf status | grep -qv "RUNNING");
-            do
-                log "One or more services failed to start!" "ERROR"
-                log "Waiting 10s and check it again"
-                sleep 10s
-                timeout=$(( timeout + 10 ))
-
-                if [ $timeout -ge 180 ];
-                then
-                  log "One or more services failed to start!" "ERROR"
-                  /opt/wallarm/usr/bin/supervisorctl -c /opt/wallarm/etc/supervisord.conf status
-                  exit 1
-                fi
-            done
 
             log "All services are running successfully."
             log "Wallarm configuration completed."
@@ -339,7 +329,7 @@ To deploy Wallarm's Docker image on Heroku, start by creating the necessary conf
     ```dockerfile
     FROM ubuntu:22.04
 
-    ARG VERSION="6.13.12"
+    ARG VERSION="7.1.15"
 
     ENV PORT=3000
     ENV WALLARM_LABELS="group=heroku"
@@ -361,13 +351,12 @@ To deploy Wallarm's Docker image on Heroku, start by creating the necessary conf
             && cp "$SELECTED_MODULE" /usr/lib/nginx/modules/ngx_http_wallarm_module.so \
             && mkdir -p /usr/local/lib \
             && mv /opt/wallarm/modules/libwallarm.so* -t "/usr/local/lib/" \
+            # Let NGINX find libwallarm.so
+            && ldconfig \
             && rm -rf /opt/wallarm/modules
 
-    # Run supervisord in background. Our foreground process is the Heroku app itself
-    RUN sed -i '/nodaemon=true/d' /opt/wallarm/etc/supervisord.conf
-
-    # Add NGINX to supervisord
-    RUN printf "\n\n[program:nginx]\ncommand=/usr/sbin/nginx\nautorestart=true\nstartretries=4294967295\n" | tee -a /opt/wallarm/etc/supervisord.conf
+    # Add NGINX to the processes managed by wd ("processes" is the last section of wd.yaml)
+    RUN printf '\n  - name: nginx\n    command: /usr/sbin/nginx\n    autostart: true\n    autorestart: true\n    redirect_stderr: true\n' >> /opt/wallarm/etc/wd.yaml
 
     # Heroku runs everything under an unprivileged user (dyno:dyno), so we need to grant it access to Wallarm directories
     RUN find /opt/wallarm -type d -exec chmod 777 {} \;
@@ -396,10 +385,10 @@ To deploy Wallarm's Docker image on Heroku, start by creating the necessary conf
 Execute the following commands within the previously created directory:
 
 ```
-docker build -t wallarm-heroku:6.13.12 .
+docker build -t wallarm-heroku:7.1.15 .
 docker login
-docker tag wallarm-heroku:6.13.12 <DOCKERHUB_USERNAME>/wallarm-heroku:6.13.12
-docker push <DOCKERHUB_USERNAME>/wallarm-heroku:6.13.12
+docker tag wallarm-heroku:7.1.15 <DOCKERHUB_USERNAME>/wallarm-heroku:7.1.15
+docker push <DOCKERHUB_USERNAME>/wallarm-heroku:7.1.15
 ```
 
 ## Step 3: Run the built Docker image on Heroku
@@ -410,7 +399,7 @@ To deploy the image on Heroku:
 1. Construct a `Dockerfile` which will include the installation of necessary dependencies specific to your app's runtime. For a Node.js application, use the following template:
 
     ```dockerfile
-    FROM <DOCKERHUB_USERNAME>/wallarm-heroku:6.13.12
+    FROM <DOCKERHUB_USERNAME>/wallarm-heroku:7.1.15
 
     ENV NODE_MAJOR=20
 
@@ -514,5 +503,13 @@ Should you face any difficulties with the Wallarm base Docker image, inspect the
 ```
 heroku logs --tail
 ```
+
+On startup, the `entrypoint.sh` script prints the initialization state of the node and the status of each service. If the logs contain `Wallarm node did not become ready!`, check that:
+
+* The `WALLARM_API_TOKEN` and `WALLARM_API_HOST` values are correct and belong to the same Wallarm Cloud.
+* The dyno can access the Wallarm Cloud addresses listed in the [requirements](#requirements).
+
+!!! info "Startup time"
+    NGINX starts only after the node registers in the Wallarm Cloud and downloads its initial data. Heroku stops a web dyno that does not bind to `$PORT` within 60 seconds, so the script waits for the node for up to 50 seconds and then exits with an error.
 
 If you need assistance during the deployment, contact the [Wallarm support team](mailto:support@wallarm.com).
